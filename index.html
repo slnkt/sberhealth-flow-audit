@@ -1,0 +1,847 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>Аудит флоу sberhealth.ru</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one reading column for a phone, sticky chip nav, side-scrolling screenshot strips per scenario */
+:root{--bg:#f6f8f7;--surface:#ffffff;--fg:#14211d;--muted:#5d6f69;--line:#dbe3e0;--accent:#0b7a5c;--accent-soft:#e2f2ec;--stop:#b4530a;
+--f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-head:"Unbounded","Golos Text",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;gap:8px;align-items:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:820px;margin:0 auto}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:13px;white-space:nowrap}
+.seg{flex:none;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--muted);font:500 13px var(--f-body);padding:7px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+main{max-width:820px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 26px/1.2 var(--f-head);margin:8px 0 12px;text-wrap:balance}
+h2{font:600 19px/1.25 var(--f-head);margin:44px 0 12px;padding-top:20px;border-top:1px solid var(--line);text-wrap:balance}
+h3{font:600 17px/1.3 var(--f-body);margin:32px 0 8px;text-wrap:balance}
+p,ul,ol{margin:0 0 12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+a{color:var(--accent)}strong{font-weight:600}
+code{font:13px var(--f-mono);background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}pre code{background:none;padding:0}
+.scroll{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.scroll pre{border:0;margin:0;min-width:640px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);min-width:110px}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.shots{margin:16px 0 8px}
+.shots-h{font-size:13px;color:var(--muted);margin-bottom:8px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-right:16px;scroll-snap-type:x proximity}
+figure{flex:none;margin:0;width:150px;scroll-snap-align:start}
+figure.desktop{width:270px}
+figure button{display:block;width:100%;height:270px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);cursor:zoom-in}
+figure.desktop button{height:180px}
+figure img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+figcaption{font-size:11.5px;line-height:1.3;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+body[data-vp="mobile"] figure.desktop,body[data-vp="desktop"] figure.mobile,body[data-vp="mobile"] .cnt-d,body[data-vp="desktop"] .cnt-m{display:none}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 52px) 0 calc(env(safe-area-inset-bottom,0px) + 16px)}
+.lb img{display:block;margin:0 auto;max-width:100%;height:auto}
+.lb-x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(12px,env(safe-area-inset-right,0px));z-index:21;border:0;border-radius:999px;background:#fff;color:#111;font:600 14px var(--f-body);padding:9px 14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="bar"><div class="bar-in">
+<nav class="nav" aria-label="Разделы"><a href="#sec-0">Главное за минуту</a><a href="#sec-1">Сценарии и статусы</a><a href="#sec-2">Карта флоу</a><a href="#sec-3">Пошаговое описание флоу</a><a href="#sec-4">Фильтры и сортировки</a><a href="#sec-5">Структура сниппета и карточки</a><a href="#sec-6">Отличия desktop и mobile</a><a href="#sec-7">Время загрузки</a><a href="#sec-8">Наблюдения: баги, неочевидные места, трения</a><a href="#sec-9">Что не покрыто и как закрыть</a><a href="#sec-10">Соблюдение ограничений</a><a href="#sec-11">Артефакты</a></nav>
+<div class="seg" role="group" aria-label="Какие скриншоты показывать"><button type="button" id="vp-m" data-vp="mobile" aria-pressed="true">Mobile</button><button type="button" id="vp-d" data-vp="desktop" aria-pressed="false">Desktop</button></div>
+</div></div>
+<main><h1>Аудит пользовательских флоу sberhealth.ru</h1>
+<p>Дата прогона: 28.11.2026, 17:00–19:40 МСК. Версия отчёта: v1.
+Инструмент: Playwright (TypeScript), Chromium headed, desktop 1440×900 и mobile 390×844, без авторизации.</p>
+<h2 id="sec-0">0. Главное за минуту</h2>
+<ol>
+<li><strong>sberhealth.ru — это хаб, а не витрина.</strong> На главной нет поиска и нет выдачи. Витрина разнесена по доменам: <code>lk.sberhealth.ru</code> (онлайн-врачи, анализы, пакеты), <code>docdoc.ru</code> (очные врачи, клиники, услуги), <code>diagnostica.docdoc.ru</code> (МРТ/КТ/УЗИ), <code>promo.sberhealth.ru</code> (лендинги).</li>
+<li><strong>Пройдена только онлайн-витрина (<code>lk.sberhealth.ru</code>).</strong> <code>docdoc.ru</code> и <code>diagnostica.docdoc.ru</code> отвечают <code>403 Forbidden</code> с IP прогона (Вена, VPN). Всё, что касается очных врачей, клиник, диагностики и SEO-посадочных «специальность + метро», <strong>не проверено</strong> — это пробел в покрытии приоритета 1, см. раздел 9.</li>
+<li><strong>Весь сайт за антиботом Servicepipe.</strong> Headless-браузер сразу получает капчу, поэтому финальный headless-прогон из ТЗ невозможен; прогон шёл в обычном окне, капчу один раз прошёл человек.</li>
+<li><strong>Запись к онлайн-врачу не требует входа до самого оформления.</strong> Слот → страница оформления с ФИО, датой рождения, телефоном и кнопкой «Оплатить и записаться». А дежурный врач и пакеты требуют вход сразу.</li>
+<li><strong>Поиск на витрине онлайн-консультаций ищет только по названию специальности.</strong> «Болит горло», фамилия врача, название клиники → «Ничего не нашлось».</li>
+<li>Самые заметные трения: экран подбора врача грузился 61 с на desktop; сортировка «С высоким рейтингом» не учитывает число оценок и поднимает врачей без рейтинга; на mobile нет индикации применённых фильтров.</li>
+</ol>
+<h2 id="sec-1">1. Сценарии и статусы</h2>
+<p>Статус «остановлен» означает намеренную остановку по ограничениям ТЗ, а не ошибку теста.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Сценарий</th>
+<th>Приоритет</th>
+<th>Онлайн-часть (<code>lk.sberhealth.ru</code>)</th>
+<th>Очная часть (<code>docdoc.ru</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>Поиск и выдача врачей</td>
+<td>1</td>
+<td>пройден</td>
+<td>остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>Фильтры</td>
+<td>1</td>
+<td>пройден</td>
+<td>остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>Карточка врача</td>
+<td>1</td>
+<td>пройден, остановка перед вводом ПДн и оплатой (вход не потребовался)</td>
+<td>карточка клиники — остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Дежурный терапевт / педиатр</td>
+<td>2</td>
+<td>остановлен: вход</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Онлайн-специалист по записи</td>
+<td>2</td>
+<td>пройден</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Каталог анализов</td>
+<td>2</td>
+<td>пройден, остановка на выборе лаборатории</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Диагностика (МРТ, КТ, УЗИ)</td>
+<td>2</td>
+<td>—</td>
+<td>остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>SEO-посадочные</td>
+<td>2</td>
+<td>пройден (онлайн и анализы)</td>
+<td>«специальность + метро / район» — остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Пакеты и подписки</td>
+<td>2</td>
+<td>остановлен: вход (<code>/checkout/auth</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Подбор врача</td>
+<td>1</td>
+<td>пройден</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>ИИ-помощник, опрос рисков, сканер здоровья</td>
+<td>1</td>
+<td>остановлен: вход</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4.8</td>
+<td>Кросс-переходы и промо</td>
+<td>3</td>
+<td>пройден</td>
+<td>переход на docdoc.ru — остановлен: антибот 403</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Вход на сайт в headless</td>
+<td>—</td>
+<td>остановлен: капча</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Итог по обоим вьюпортам: 12 тестов × 2 = 24, все завершились. Один шаг не отработал на mobile: кнопка перехода от корзины анализов к выбору лаборатории (на desktop шаг пройден).</p>
+<h2 id="sec-2">2. Карта флоу</h2>
+<div class="scroll"><pre class="mermaid">flowchart TD
+    H[&quot;sberhealth.ru&lt;br/&gt;главная-хаб, поиска нет&quot;]
+    H --&gt;|&quot;плитки специальностей, баннеры&quot;| T[&quot;lk.sberhealth.ru/telemed&lt;br/&gt;витрина онлайн-консультаций&quot;]
+    H --&gt;|&quot;Анализы&quot;| A[&quot;lk…/laboratory-analyses&quot;]
+    H --&gt;|&quot;Пакеты услуг&quot;| C[&quot;lk…/catalog-products&quot;]
+    H --&gt;|&quot;Приём в клинике, Диагностика, Процедуры&quot;| D[&quot;docdoc.ru / diagnostica.docdoc.ru&lt;br/&gt;403 с IP прогона&quot;]
+    H --&gt;|&quot;баннер опроса&quot;| R[&quot;promo…/risk_profile_test&quot;]
+
+    T --&gt;|&quot;поиск по специальности&lt;br/&gt;или плитка симптома&quot;| L[&quot;/telemed/speciality/ID&lt;br/&gt;выдача врачей&quot;]
+    T --&gt;|&quot;Дежурный терапевт / педиатр&quot;| U[&quot;шторка дежурного врача&lt;br/&gt;?urgent=1&quot;]
+    U --&gt;|&quot;Продолжить и войти в профиль&quot;| LOGIN([&quot;СТОП: вход&quot;])
+    U -.-&gt;|&quot;запишитесь заранее&quot;| L
+
+    L --&gt;|&quot;фильтры, сортировка&lt;br/&gt;состояние в URL&quot;| L
+    L --&gt;|&quot;баннер Подобрать&quot;| M[&quot;/matching&lt;br/&gt;дата, время, дети&quot;]
+    M --&gt; MR[&quot;Подобрали врача для вас&lt;br/&gt;1 врач + слот&quot;]
+    L --&gt;|&quot;клик по сниппету&quot;| K[&quot;/doctor/ID&lt;br/&gt;карточка врача&quot;]
+    L --&gt;|&quot;клик по слоту&quot;| O
+    K --&gt;|&quot;клик по слоту&quot;| O[&quot;/ordering?slot=…&lt;br/&gt;ФИО, дата рождения, телефон&quot;]
+    MR --&gt;|&quot;Записаться на HH:MM&quot;| O
+    O --&gt; PAY([&quot;СТОП: ПДн + Оплатить и записаться&quot;])
+
+    A --&gt;|&quot;поиск / категории&quot;| AL[&quot;/analizy?q=… , /analizy/категория&quot;]
+    AL --&gt; AC[&quot;/analysis/slug&lt;br/&gt;карточка анализа&quot;]
+    AC --&gt;|&quot;Добавить в корзину&quot;| CART[&quot;/cart&lt;br/&gt;состав заказа&quot;]
+    CART --&gt;|&quot;Выбрать лабораторию&quot;| LAB([&quot;СТОП: выбор лаборатории, вход по Сбер ID&quot;])
+
+    C --&gt; P[&quot;/catalog/onlayn-konsultatsii/slug&lt;br/&gt;страница пакета&quot;]
+    P --&gt;|&quot;Купить&quot;| LOGIN
+    R --&gt;|&quot;Пройти опрос&quot;| LOGIN
+    A --&gt;|&quot;Помощник&quot;| AI[&quot;модалка ИИ-помощника&quot;] --&gt; LOGIN
+</pre></div>
+<h2 id="sec-3">3. Пошаговое описание флоу</h2>
+<h3>3.1 Поиск и выдача врачей (4.1)</h3>
+<p><strong>Главная <code>sberhealth.ru</code>.</strong> Полей поиска — 0. Вход в выдачу только через ссылки: шапка («Приём в клинике» → docdoc.ru, «Онлайн-консультации», «Анализы», «Психологи онлайн», «Диагностика», «Медицинские процедуры»), плитки 12 онлайн-специальностей (→ <code>lk…/telemed/speciality/&lt;id&gt;</code>) и 11 очных (→ <code>docdoc.ru/doctor/&lt;slug&gt;</code>). Клик по плитке «Дерматолог» открывает выдачу в той же вкладке за ~2 с. Внизу баннер cookie с кнопкой «Хорошо».</p>
+<p><strong>Витрина <code>lk.sberhealth.ru/telemed</code>.</strong> Поле «Найти специальность», карусель из 18 плиток-симптомов, промо-слайдер (4 баннера), блок «Экстренная помощь» (терапевт, педиатр, ветеринар), блок «Примут по записи» (8 популярных специальностей, всего 26), блок НМИЦ, пакеты, FAQ.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Запрос</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«терапевт»</td>
+<td>3 строки: Стоматолог-терапевт, Терапевт, Дежурный терапевт — у каждой цена 2 490 ₽</td>
+</tr>
+<tr>
+<td>«гинеколог», «дерматолог»</td>
+<td>по одной строке со специальностью и ценой</td>
+</tr>
+<tr>
+<td>«болит горло» (симптом)</td>
+<td>«Ничего не нашлось. Попробуйте поменять запрос»</td>
+</tr>
+<tr>
+<td>«Иванов» (ФИО)</td>
+<td>то же пустое состояние</td>
+</tr>
+<tr>
+<td>«Алмазова» (клиника)</td>
+<td>то же пустое состояние</td>
+</tr>
+<tr>
+<td>«zzzqqq»</td>
+<td>то же пустое состояние</td>
+</tr>
+</tbody>
+</table></div>
+<p>Поиск фильтрует список на месте, URL не меняется (<code>/telemed</code>), поделиться результатом поиска нельзя. Клик по строке ведёт на <code>/telemed/speciality/&lt;id&gt;</code>.</p>
+<p><strong>Симптомы — это ярлыки, а не поиск.</strong> Плитка «Боль в горле» ведёт на <code>/telemed/speciality/287</code> (терапевт); туда же ведут «Насморк», «Про анализы», «Анемия». Заголовок выдачи при этом — общий «Онлайн специалисты», контекст симптома теряется.</p>
+<p><strong>Выдача <code>/telemed/speciality/21</code> (дерматолог).</strong>
+- Заголовок «Онлайн специалисты» — без названия специальности и <strong>без счётчика результатов</strong>.
+- Сортировка по умолчанию — «Рекомендуемые»; варианты: «Рекомендуемые», «С высоким рейтингом», «С большим стажем».
+- Первая страница — 35 врачей, дальше кнопка «Показать ещё» догружает остаток в ту же ленту (всего 38–39 дерматологов в разные моменты прогона). URL при догрузке не меняется.
+- На позиции 2 (после второго врача) вставлен апселл «2 приёма дерматолога со скидкой 30%».
+- Над лентой баннер «Сложно выбрать специалиста? … Подобрать».
+- Порядок «Рекомендуемые» стабилен при повторном открытии подряд, но за два часа сменился: в 17:00 первой шла врач со слотом на 18:00, в 19:30 — другие врачи. По виду ленты первыми идут врачи с ближайшим свободным слотом — это наблюдение, а не подтверждённый алгоритм.</p>
+<p>Скриншоты: <code>s41-search_01-home_*</code>, <code>s41-search_04…12-search-*_*</code>, <code>s41-search_13-listing_*</code>, <code>s41-search_16-listing-pagination_*</code>.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">17</span><span class="cnt-d">17</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/002.jpg" aria-label="Открыть скриншот: 01-home"><img loading="lazy" src="img/002.jpg" width="1100" height="688" alt="01-home"></button><figcaption>01-home</figcaption></figure><figure class="mobile"><button type="button" data-src="img/003.jpg" aria-label="Открыть скриншот: 01-home"><img loading="lazy" src="img/003.jpg" width="640" height="1385" alt="01-home"></button><figcaption>01-home</figcaption></figure><figure class="desktop"><button type="button" data-src="img/004.jpg" aria-label="Открыть скриншот: 02-home-click-specialty"><img loading="lazy" src="img/004.jpg" width="1100" height="688" alt="02-home-click-specialty"></button><figcaption>02-home-click-specialty</figcaption></figure><figure class="mobile"><button type="button" data-src="img/005.jpg" aria-label="Открыть скриншот: 02-home-click-specialty"><img loading="lazy" src="img/005.jpg" width="640" height="1385" alt="02-home-click-specialty"></button><figcaption>02-home-click-specialty</figcaption></figure><figure class="desktop"><button type="button" data-src="img/006.jpg" aria-label="Открыть скриншот: 03-showcase"><img loading="lazy" src="img/006.jpg" width="1100" height="688" alt="03-showcase"></button><figcaption>03-showcase</figcaption></figure><figure class="mobile"><button type="button" data-src="img/007.jpg" aria-label="Открыть скриншот: 03-showcase"><img loading="lazy" src="img/007.jpg" width="640" height="1385" alt="03-showcase"></button><figcaption>03-showcase</figcaption></figure><figure class="desktop"><button type="button" data-src="img/008.jpg" aria-label="Открыть скриншот: 04-search-specialty-терапевт"><img loading="lazy" src="img/008.jpg" width="1100" height="688" alt="04-search-specialty-терапевт"></button><figcaption>04-search-specialty-терапевт</figcaption></figure><figure class="mobile"><button type="button" data-src="img/009.jpg" aria-label="Открыть скриншот: 04-search-specialty-терапевт"><img loading="lazy" src="img/009.jpg" width="640" height="1385" alt="04-search-specialty-терапевт"></button><figcaption>04-search-specialty-терапевт</figcaption></figure><figure class="desktop"><button type="button" data-src="img/010.jpg" aria-label="Открыть скриншот: 05-search-specialty-гинеколог"><img loading="lazy" src="img/010.jpg" width="1100" height="688" alt="05-search-specialty-гинеколог"></button><figcaption>05-search-specialty-гинеколог</figcaption></figure><figure class="mobile"><button type="button" data-src="img/011.jpg" aria-label="Открыть скриншот: 05-search-specialty-гинеколог"><img loading="lazy" src="img/011.jpg" width="640" height="1385" alt="05-search-specialty-гинеколог"></button><figcaption>05-search-specialty-гинеколог</figcaption></figure><figure class="desktop"><button type="button" data-src="img/012.jpg" aria-label="Открыть скриншот: 06-search-specialty-дерматолог"><img loading="lazy" src="img/012.jpg" width="1100" height="688" alt="06-search-specialty-дерматолог"></button><figcaption>06-search-specialty-дерматолог</figcaption></figure><figure class="mobile"><button type="button" data-src="img/013.jpg" aria-label="Открыть скриншот: 06-search-specialty-дерматолог"><img loading="lazy" src="img/013.jpg" width="640" height="1385" alt="06-search-specialty-дерматолог"></button><figcaption>06-search-specialty-дерматолог</figcaption></figure><figure class="desktop"><button type="button" data-src="img/014.jpg" aria-label="Открыть скриншот: 07-search-result-click"><img loading="lazy" src="img/014.jpg" width="1100" height="688" alt="07-search-result-click"></button><figcaption>07-search-result-click</figcaption></figure><figure class="mobile"><button type="button" data-src="img/015.jpg" aria-label="Открыть скриншот: 07-search-result-click"><img loading="lazy" src="img/015.jpg" width="640" height="1385" alt="07-search-result-click"></button><figcaption>07-search-result-click</figcaption></figure><figure class="desktop"><button type="button" data-src="img/016.jpg" aria-label="Открыть скриншот: 08-search-symptom"><img loading="lazy" src="img/016.jpg" width="1100" height="688" alt="08-search-symptom"></button><figcaption>08-search-symptom</figcaption></figure><figure class="mobile"><button type="button" data-src="img/017.jpg" aria-label="Открыть скриншот: 08-search-symptom"><img loading="lazy" src="img/017.jpg" width="640" height="1385" alt="08-search-symptom"></button><figcaption>08-search-symptom</figcaption></figure><figure class="desktop"><button type="button" data-src="img/018.jpg" aria-label="Открыть скриншот: 09-symptom-chip"><img loading="lazy" src="img/018.jpg" width="1100" height="688" alt="09-symptom-chip"></button><figcaption>09-symptom-chip</figcaption></figure><figure class="mobile"><button type="button" data-src="img/019.jpg" aria-label="Открыть скриншот: 09-symptom-chip"><img loading="lazy" src="img/019.jpg" width="640" height="1385" alt="09-symptom-chip"></button><figcaption>09-symptom-chip</figcaption></figure><figure class="desktop"><button type="button" data-src="img/020.jpg" aria-label="Открыть скриншот: 10-search-fio"><img loading="lazy" src="img/020.jpg" width="1100" height="688" alt="10-search-fio"></button><figcaption>10-search-fio</figcaption></figure><figure class="mobile"><button type="button" data-src="img/021.jpg" aria-label="Открыть скриншот: 10-search-fio"><img loading="lazy" src="img/021.jpg" width="640" height="1385" alt="10-search-fio"></button><figcaption>10-search-fio</figcaption></figure><figure class="desktop"><button type="button" data-src="img/022.jpg" aria-label="Открыть скриншот: 11-search-clinic"><img loading="lazy" src="img/022.jpg" width="1100" height="688" alt="11-search-clinic"></button><figcaption>11-search-clinic</figcaption></figure><figure class="mobile"><button type="button" data-src="img/023.jpg" aria-label="Открыть скриншот: 11-search-clinic"><img loading="lazy" src="img/023.jpg" width="640" height="1385" alt="11-search-clinic"></button><figcaption>11-search-clinic</figcaption></figure><figure class="desktop"><button type="button" data-src="img/024.jpg" aria-label="Открыть скриншот: 12-search-empty"><img loading="lazy" src="img/024.jpg" width="1100" height="688" alt="12-search-empty"></button><figcaption>12-search-empty</figcaption></figure><figure class="mobile"><button type="button" data-src="img/025.jpg" aria-label="Открыть скриншот: 12-search-empty"><img loading="lazy" src="img/025.jpg" width="640" height="1385" alt="12-search-empty"></button><figcaption>12-search-empty</figcaption></figure><figure class="desktop"><button type="button" data-src="img/026.jpg" aria-label="Открыть скриншот: 13-listing"><img loading="lazy" src="img/026.jpg" width="1100" height="688" alt="13-listing"></button><figcaption>13-listing</figcaption></figure><figure class="mobile"><button type="button" data-src="img/027.jpg" aria-label="Открыть скриншот: 13-listing"><img loading="lazy" src="img/027.jpg" width="640" height="1385" alt="13-listing"></button><figcaption>13-listing</figcaption></figure><figure class="desktop"><button type="button" data-src="img/028.jpg" aria-label="Открыть скриншот: 14-listing-sort-options"><img loading="lazy" src="img/028.jpg" width="1100" height="688" alt="14-listing-sort-options"></button><figcaption>14-listing-sort-options</figcaption></figure><figure class="mobile"><button type="button" data-src="img/029.jpg" aria-label="Открыть скриншот: 14-listing-sort-options"><img loading="lazy" src="img/029.jpg" width="640" height="1385" alt="14-listing-sort-options"></button><figcaption>14-listing-sort-options</figcaption></figure><figure class="desktop"><button type="button" data-src="img/030.jpg" aria-label="Открыть скриншот: 15-listing-inline-banners"><img loading="lazy" src="img/030.jpg" width="1100" height="688" alt="15-listing-inline-banners"></button><figcaption>15-listing-inline-banners</figcaption></figure><figure class="mobile"><button type="button" data-src="img/031.jpg" aria-label="Открыть скриншот: 15-listing-inline-banners"><img loading="lazy" src="img/031.jpg" width="640" height="1385" alt="15-listing-inline-banners"></button><figcaption>15-listing-inline-banners</figcaption></figure><figure class="desktop"><button type="button" data-src="img/032.jpg" aria-label="Открыть скриншот: 16-listing-pagination"><img loading="lazy" src="img/032.jpg" width="1100" height="688" alt="16-listing-pagination"></button><figcaption>16-listing-pagination</figcaption></figure><figure class="mobile"><button type="button" data-src="img/033.jpg" aria-label="Открыть скриншот: 16-listing-pagination"><img loading="lazy" src="img/033.jpg" width="640" height="1385" alt="16-listing-pagination"></button><figcaption>16-listing-pagination</figcaption></figure><figure class="desktop"><button type="button" data-src="img/034.jpg" aria-label="Открыть скриншот: 17-offline-docdoc"><img loading="lazy" src="img/034.jpg" width="1100" height="688" alt="17-offline-docdoc"></button><figcaption>17-offline-docdoc</figcaption></figure><figure class="mobile"><button type="button" data-src="img/035.jpg" aria-label="Открыть скриншот: 17-offline-docdoc"><img loading="lazy" src="img/035.jpg" width="640" height="1384" alt="17-offline-docdoc"></button><figcaption>17-offline-docdoc</figcaption></figure></div></section><h3>3.2 Фильтры (4.2)</h3>
+<p>См. таблицу в разделе 4. Проверено на дерматологах:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Комбинация</th>
+<th>Результатов</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>без фильтров</td>
+<td>38–39</td>
+</tr>
+<tr>
+<td>Пол: мужской</td>
+<td>2</td>
+</tr>
+<tr>
+<td>+ Стаж: свыше 15 лет</td>
+<td>1</td>
+</tr>
+<tr>
+<td>+ Принимает детей</td>
+<td>1</td>
+</tr>
+<tr>
+<td>+ Будни + 06:00–12:00 + НМИЦ им. Алмазова</td>
+<td>0 — пустое состояние</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Desktop:</strong> ряд чипов-дропдаунов, опция применяется сразу по клику, кнопки «Применить» нет. Выбранное значение заменяет название чипа («Пол» → «Мужской»).</li>
+<li><strong>Mobile:</strong> одна кнопка «Фильтры» открывает шторку со всеми группами и кнопками «Очистить» / «Применить». Без «Применить» выбор не применяется, закрытие шторки его сбрасывает.</li>
+<li><strong>URL меняется</strong> на обоих вьюпортах: <code>?filters[gender]=m</code>, <code>&amp;filters[experience][]=gt_15</code>, <code>&amp;filters[accepts_children]=1</code>; сортировка — <code>?sort=rating</code>, <code>?sort=experience</code>. Ссылкой с фильтрами можно делиться.</li>
+<li><strong>Сохранение:</strong> после перехода в карточку и «Назад» фильтр и URL сохраняются; после перезагрузки — тоже. URL карточки фильтры не несёт.</li>
+<li><strong>Пустое состояние:</strong> «Нет подходящих специалистов. Попробуйте изменить фильтры или сбросьте их» + кнопка «Сбросить фильтры» (на desktop ещё «Сбросить» в ряду чипов). Сброс возвращает 35 врачей.</li>
+</ul>
+<p>Скриншоты: <code>s42-filters_open-*_desktop</code>, <code>s42-filters_02-sheet-options_mobile</code>, <code>s42-filters_*combo*</code>, <code>s42-filters_sort-rating_*</code>.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">14</span><span class="cnt-d">21</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/036.jpg" aria-label="Открыть скриншот: 01-filter-bar"><img loading="lazy" src="img/036.jpg" width="1100" height="688" alt="01-filter-bar"></button><figcaption>01-filter-bar</figcaption></figure><figure class="mobile"><button type="button" data-src="img/037.jpg" aria-label="Открыть скриншот: 01-filter-bar"><img loading="lazy" src="img/037.jpg" width="640" height="1385" alt="01-filter-bar"></button><figcaption>01-filter-bar</figcaption></figure><figure class="desktop"><button type="button" data-src="img/038.jpg" aria-label="Открыть скриншот: 02-options-radio-gender"><img loading="lazy" src="img/038.jpg" width="1100" height="688" alt="02-options-radio-gender"></button><figcaption>02-options-radio-gender</figcaption></figure><figure class="mobile"><button type="button" data-src="img/039.jpg" aria-label="Открыть скриншот: 02-sheet-options"><img loading="lazy" src="img/039.jpg" width="640" height="1385" alt="02-sheet-options"></button><figcaption>02-sheet-options</figcaption></figure><figure class="desktop"><button type="button" data-src="img/040.jpg" aria-label="Открыть скриншот: 03-options-checkbox-slot_weekday"><img loading="lazy" src="img/040.jpg" width="1100" height="688" alt="03-options-checkbox-slot_weekday"></button><figcaption>03-options-checkbox-slot_weekday</figcaption></figure><figure class="mobile"><button type="button" data-src="img/041.jpg" aria-label="Открыть скриншот: 03-sheet-select-without-apply"><img loading="lazy" src="img/041.jpg" width="640" height="1385" alt="03-sheet-select-without-apply"></button><figcaption>03-sheet-select-without-apply</figcaption></figure><figure class="mobile"><button type="button" data-src="img/042.jpg" aria-label="Открыть скриншот: 04-apply-gender"><img loading="lazy" src="img/042.jpg" width="640" height="1385" alt="04-apply-gender"></button><figcaption>04-apply-gender</figcaption></figure><figure class="desktop"><button type="button" data-src="img/043.jpg" aria-label="Открыть скриншот: 04-options-checkbox-slot_time_interval"><img loading="lazy" src="img/043.jpg" width="1100" height="688" alt="04-options-checkbox-slot_time_interval"></button><figcaption>04-options-checkbox-slot_time_interval</figcaption></figure><figure class="mobile"><button type="button" data-src="img/044.jpg" aria-label="Открыть скриншот: 05-filter-persist-card-and-back"><img loading="lazy" src="img/044.jpg" width="640" height="1385" alt="05-filter-persist-card-and-back"></button><figcaption>05-filter-persist-card-and-back</figcaption></figure><figure class="desktop"><button type="button" data-src="img/045.jpg" aria-label="Открыть скриншот: 05-options-checkbox-experience"><img loading="lazy" src="img/045.jpg" width="1100" height="688" alt="05-options-checkbox-experience"></button><figcaption>05-options-checkbox-experience</figcaption></figure><figure class="mobile"><button type="button" data-src="img/046.jpg" aria-label="Открыть скриншот: 06-filter-persist-reload"><img loading="lazy" src="img/046.jpg" width="640" height="1385" alt="06-filter-persist-reload"></button><figcaption>06-filter-persist-reload</figcaption></figure><figure class="desktop"><button type="button" data-src="img/047.jpg" aria-label="Открыть скриншот: 06-options-checkbox-nmic_clinic_id"><img loading="lazy" src="img/047.jpg" width="1100" height="688" alt="06-options-checkbox-nmic_clinic_id"></button><figcaption>06-options-checkbox-nmic_clinic_id</figcaption></figure><figure class="desktop"><button type="button" data-src="img/048.jpg" aria-label="Открыть скриншот: 07-apply-gender"><img loading="lazy" src="img/048.jpg" width="1100" height="688" alt="07-apply-gender"></button><figcaption>07-apply-gender</figcaption></figure><figure class="mobile"><button type="button" data-src="img/049.jpg" aria-label="Открыть скриншот: 07-combo-gender+experience"><img loading="lazy" src="img/049.jpg" width="640" height="1385" alt="07-combo-gender+experience"></button><figcaption>07-combo-gender+experience</figcaption></figure><figure class="mobile"><button type="button" data-src="img/050.jpg" aria-label="Открыть скриншот: 08-combo-+children"><img loading="lazy" src="img/050.jpg" width="640" height="1385" alt="08-combo-+children"></button><figcaption>08-combo-+children</figcaption></figure><figure class="desktop"><button type="button" data-src="img/051.jpg" aria-label="Открыть скриншот: 08-filter-persist-card-and-back"><img loading="lazy" src="img/051.jpg" width="1100" height="688" alt="08-filter-persist-card-and-back"></button><figcaption>08-filter-persist-card-and-back</figcaption></figure><figure class="mobile"><button type="button" data-src="img/052.jpg" aria-label="Открыть скриншот: 09-combo-+weekday+time+nmic"><img loading="lazy" src="img/052.jpg" width="640" height="1385" alt="09-combo-+weekday+time+nmic"></button><figcaption>09-combo-+weekday+time+nmic</figcaption></figure><figure class="desktop"><button type="button" data-src="img/053.jpg" aria-label="Открыть скриншот: 09-filter-persist-reload"><img loading="lazy" src="img/053.jpg" width="1100" height="688" alt="09-filter-persist-reload"></button><figcaption>09-filter-persist-reload</figcaption></figure><figure class="desktop"><button type="button" data-src="img/054.jpg" aria-label="Открыть скриншот: 10-combo-gender+experience"><img loading="lazy" src="img/054.jpg" width="1100" height="688" alt="10-combo-gender+experience"></button><figcaption>10-combo-gender+experience</figcaption></figure><figure class="mobile"><button type="button" data-src="img/055.jpg" aria-label="Открыть скриншот: 10-reset"><img loading="lazy" src="img/055.jpg" width="640" height="1385" alt="10-reset"></button><figcaption>10-reset</figcaption></figure><figure class="desktop"><button type="button" data-src="img/056.jpg" aria-label="Открыть скриншот: 11-combo-+children"><img loading="lazy" src="img/056.jpg" width="1100" height="688" alt="11-combo-+children"></button><figcaption>11-combo-+children</figcaption></figure><figure class="mobile"><button type="button" data-src="img/057.jpg" aria-label="Открыть скриншот: 11-sort-change"><img loading="lazy" src="img/057.jpg" width="640" height="1385" alt="11-sort-change"></button><figcaption>11-sort-change</figcaption></figure><figure class="desktop"><button type="button" data-src="img/058.jpg" aria-label="Открыть скриншот: 12-combo-+weekday+time+nmic"><img loading="lazy" src="img/058.jpg" width="1100" height="688" alt="12-combo-+weekday+time+nmic"></button><figcaption>12-combo-+weekday+time+nmic</figcaption></figure><figure class="mobile"><button type="button" data-src="img/059.jpg" aria-label="Открыть скриншот: 12-default-order-stability"><img loading="lazy" src="img/059.jpg" width="640" height="1385" alt="12-default-order-stability"></button><figcaption>12-default-order-stability</figcaption></figure><figure class="desktop"><button type="button" data-src="img/060.jpg" aria-label="Открыть скриншот: 13-sort-change"><img loading="lazy" src="img/060.jpg" width="1100" height="688" alt="13-sort-change"></button><figcaption>13-sort-change</figcaption></figure><figure class="desktop"><button type="button" data-src="img/061.jpg" aria-label="Открыть скриншот: 14-default-order-stability"><img loading="lazy" src="img/061.jpg" width="1100" height="688" alt="14-default-order-stability"></button><figcaption>14-default-order-stability</figcaption></figure><figure class="desktop"><button type="button" data-src="img/062.jpg" aria-label="Открыть скриншот: open-checkbox-experience"><img loading="lazy" src="img/062.jpg" width="1100" height="688" alt="open-checkbox-experience"></button><figcaption>open-checkbox-experience</figcaption></figure><figure class="desktop"><button type="button" data-src="img/063.jpg" aria-label="Открыть скриншот: open-checkbox-nmic_clinic_id"><img loading="lazy" src="img/063.jpg" width="1100" height="688" alt="open-checkbox-nmic_clinic_id"></button><figcaption>open-checkbox-nmic_clinic_id</figcaption></figure><figure class="desktop"><button type="button" data-src="img/064.jpg" aria-label="Открыть скриншот: open-checkbox-slot_time_interval"><img loading="lazy" src="img/064.jpg" width="1100" height="688" alt="open-checkbox-slot_time_interval"></button><figcaption>open-checkbox-slot_time_interval</figcaption></figure><figure class="desktop"><button type="button" data-src="img/065.jpg" aria-label="Открыть скриншот: open-checkbox-slot_weekday"><img loading="lazy" src="img/065.jpg" width="1100" height="688" alt="open-checkbox-slot_weekday"></button><figcaption>open-checkbox-slot_weekday</figcaption></figure><figure class="desktop"><button type="button" data-src="img/066.jpg" aria-label="Открыть скриншот: open-radio-gender"><img loading="lazy" src="img/066.jpg" width="1100" height="688" alt="open-radio-gender"></button><figcaption>open-radio-gender</figcaption></figure><figure class="desktop"><button type="button" data-src="img/067.jpg" aria-label="Открыть скриншот: sort-experience"><img loading="lazy" src="img/067.jpg" width="1100" height="688" alt="sort-experience"></button><figcaption>sort-experience</figcaption></figure><figure class="mobile"><button type="button" data-src="img/068.jpg" aria-label="Открыть скриншот: sort-experience"><img loading="lazy" src="img/068.jpg" width="640" height="1385" alt="sort-experience"></button><figcaption>sort-experience</figcaption></figure><figure class="desktop"><button type="button" data-src="img/069.jpg" aria-label="Открыть скриншот: sort-rating"><img loading="lazy" src="img/069.jpg" width="1100" height="688" alt="sort-rating"></button><figcaption>sort-rating</figcaption></figure><figure class="mobile"><button type="button" data-src="img/070.jpg" aria-label="Открыть скриншот: sort-rating"><img loading="lazy" src="img/070.jpg" width="640" height="1385" alt="sort-rating"></button><figcaption>sort-rating</figcaption></figure></div></section><h3>3.3 Карточка врача и путь до записи (4.3)</h3>
+<p>Переход из выдачи — мгновенный (SPA, &lt; 0,1 с), URL <code>/telemed/speciality/21/doctor/&lt;id&gt;</code>.</p>
+<p>Порядок блоков карточки (desktop):
+1. «Назад», бейдж «Бонусы», кнопка «Поделиться».
+2. Шапка: фото, ФИО, якоря «С чем поможет · Отзывы N · Образование», рейтинг и число оценок, стаж, специальность, «Пациенты: принимает взрослых».
+3. Блок записи справа: «Записаться к специалисту», цена 2 490 ₽, бейдж бонусов «5% · 124», календарь на 14 дней, слоты выбранного дня, пометка «Запись по времени вашего устройства».
+4. «С чем поможет».
+5. «Образование», «Повышение квалификации».
+6. Отзывы: счётчик, ссылка «Почему нашим отзывам можно верить?», фильтр «Все / Положительные / Отрицательные», 2 отзыва и «Показать ещё».</p>
+<p>Чего в карточке <strong>нет</strong>: блока «похожие врачи», места работы / клиники, цены повторного приёма, отдельной CTA-кнопки — единственное действие — клик по слоту.</p>
+<p><strong>Путь до записи.</strong> Клик по слоту → <code>/doctor/&lt;id&gt;/ordering?slot=2026-11-28T18:30:00+03:00</code>, вход не запрашивается. Страница «Оформление записи»:
+- врач, формат «Онлайн»;
+- дата и время (можно сменить день и слот);
+- «Пациент»: Фамилия, Имя, Дата рождения;
+- «Телефон для смс-подтверждения» с маской <code>+7 (___) ___-__-__</code>;
+- в разметке есть контейнер SmartCaptcha;
+- «Как всё пройдёт?» — 3 шага;
+- итог «1 консультация с дерматологом — 2 490 ₽»; поля промокода на странице нет (промокод — отдельной кнопкой в шапке);
+- два чекбокса согласий (ИДС и обработка ПДн);
+- кнопка «Оплатить и записаться» — неактивна, пока форма пуста.</p>
+<p><strong>Точка остановки:</strong> форма не заполнялась, согласия не отмечались, кнопка не нажималась. Авторизация как отдельный шаг до этого места не встретилась — по форме видно, что идентификация идёт через телефон и SMS.</p>
+<p>Скриншоты: <code>s43-card_02-card-structure_*</code>, <code>s43-card_06-ordering-form-STOP_*</code>.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">7</span><span class="cnt-d">7</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/071.jpg" aria-label="Открыть скриншот: 01-listing-to-card"><img loading="lazy" src="img/071.jpg" width="1100" height="688" alt="01-listing-to-card"></button><figcaption>01-listing-to-card</figcaption></figure><figure class="mobile"><button type="button" data-src="img/072.jpg" aria-label="Открыть скриншот: 01-listing-to-card"><img loading="lazy" src="img/072.jpg" width="640" height="1385" alt="01-listing-to-card"></button><figcaption>01-listing-to-card</figcaption></figure><figure class="desktop"><button type="button" data-src="img/073.jpg" aria-label="Открыть скриншот: 02-card-structure"><img loading="lazy" src="img/073.jpg" width="1100" height="688" alt="02-card-structure"></button><figcaption>02-card-structure</figcaption></figure><figure class="mobile"><button type="button" data-src="img/074.jpg" aria-label="Открыть скриншот: 02-card-structure"><img loading="lazy" src="img/074.jpg" width="640" height="1385" alt="02-card-structure"></button><figcaption>02-card-structure</figcaption></figure><figure class="desktop"><button type="button" data-src="img/075.jpg" aria-label="Открыть скриншот: 03-card-reviews"><img loading="lazy" src="img/075.jpg" width="1100" height="688" alt="03-card-reviews"></button><figcaption>03-card-reviews</figcaption></figure><figure class="mobile"><button type="button" data-src="img/076.jpg" aria-label="Открыть скриншот: 03-card-reviews"><img loading="lazy" src="img/076.jpg" width="640" height="1385" alt="03-card-reviews"></button><figcaption>03-card-reviews</figcaption></figure><figure class="desktop"><button type="button" data-src="img/077.jpg" aria-label="Открыть скриншот: 04-card-week-switch"><img loading="lazy" src="img/077.jpg" width="1100" height="688" alt="04-card-week-switch"></button><figcaption>04-card-week-switch</figcaption></figure><figure class="mobile"><button type="button" data-src="img/078.jpg" aria-label="Открыть скриншот: 04-card-week-switch"><img loading="lazy" src="img/078.jpg" width="640" height="1385" alt="04-card-week-switch"></button><figcaption>04-card-week-switch</figcaption></figure><figure class="desktop"><button type="button" data-src="img/079.jpg" aria-label="Открыть скриншот: 05-slot-to-ordering"><img loading="lazy" src="img/079.jpg" width="1100" height="688" alt="05-slot-to-ordering"></button><figcaption>05-slot-to-ordering</figcaption></figure><figure class="mobile"><button type="button" data-src="img/080.jpg" aria-label="Открыть скриншот: 05-slot-to-ordering"><img loading="lazy" src="img/080.jpg" width="640" height="1385" alt="05-slot-to-ordering"></button><figcaption>05-slot-to-ordering</figcaption></figure><figure class="desktop"><button type="button" data-src="img/081.jpg" aria-label="Открыть скриншот: 06-ordering-form-STOP"><img loading="lazy" src="img/081.jpg" width="1100" height="688" alt="06-ordering-form-STOP"></button><figcaption>06-ordering-form-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/082.jpg" aria-label="Открыть скриншот: 06-ordering-form-STOP"><img loading="lazy" src="img/082.jpg" width="640" height="1385" alt="06-ordering-form-STOP"></button><figcaption>06-ordering-form-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/083.jpg" aria-label="Открыть скриншот: 07-clinic-card-docdoc"><img loading="lazy" src="img/083.jpg" width="1100" height="688" alt="07-clinic-card-docdoc"></button><figcaption>07-clinic-card-docdoc</figcaption></figure><figure class="mobile"><button type="button" data-src="img/084.jpg" aria-label="Открыть скриншот: 07-clinic-card-docdoc"><img loading="lazy" src="img/084.jpg" width="640" height="1384" alt="07-clinic-card-docdoc"></button><figcaption>07-clinic-card-docdoc</figcaption></figure></div></section><h3>3.4 Онлайн-консультации (4.4)</h3>
+<p><strong>Дежурный терапевт / педиатр.</strong> Карточка на витрине открывает шторку поверх страницы (URL <code>?urgent=1</code> / <code>?urgent=3</code>), открытие &lt; 0,1 с. Блоки: описание («Подключится в течение 2 минут»), «Чем поможет», «Вас примет один из врачей» (средний рейтинг 4,9, средний стаж 6 лет — конкретного врача нет), теги из отзывов, ссылка «Если важно выбрать врача и время, запишитесь заранее к терапевту» (→ выдача по записи), подвал с ценой 2 490 ₽, бонусами и кнопкой <strong>«Продолжить и войти в профиль»</strong>. Кнопка неактивна, пока не отмечен чекбокс ИДС. <strong>Остановка: вход.</strong></p>
+<p><strong>По записи.</strong> 26 специальностей; на desktop есть переключатель «Популярные / По алфавиту», на mobile его нет. Все выдачи — один шаблон, но:
+- у психологов цена 3 490 ₽ (у остальных 2 490 ₽), есть видеовизитка в сниппете, выбор продукта прямо в сниппете и три дополнительных фильтра: «Что беспокоит», «Направления психотерапии», «Видеовизитка»;
+- у терапевтов и педиатров нет фильтра «Врачи Федеральных центров»;
+- первая страница: психологи 35, терапевты 20–21, педиатры 26–27.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">9</span><span class="cnt-d">9</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/085.jpg" aria-label="Открыть скриншот: 01-all-specialities"><img loading="lazy" src="img/085.jpg" width="1100" height="688" alt="01-all-specialities"></button><figcaption>01-all-specialities</figcaption></figure><figure class="mobile"><button type="button" data-src="img/086.jpg" aria-label="Открыть скриншот: 01-all-specialities"><img loading="lazy" src="img/086.jpg" width="640" height="1385" alt="01-all-specialities"></button><figcaption>01-all-specialities</figcaption></figure><figure class="desktop"><button type="button" data-src="img/087.jpg" aria-label="Открыть скриншот: 02-alphabet-sort"><img loading="lazy" src="img/087.jpg" width="1100" height="688" alt="02-alphabet-sort"></button><figcaption>02-alphabet-sort</figcaption></figure><figure class="mobile"><button type="button" data-src="img/088.jpg" aria-label="Открыть скриншот: 02-alphabet-sort"><img loading="lazy" src="img/088.jpg" width="640" height="1385" alt="02-alphabet-sort"></button><figcaption>02-alphabet-sort</figcaption></figure><figure class="desktop"><button type="button" data-src="img/089.jpg" aria-label="Открыть скриншот: 03-listing-psiholog"><img loading="lazy" src="img/089.jpg" width="1100" height="688" alt="03-listing-psiholog"></button><figcaption>03-listing-psiholog</figcaption></figure><figure class="mobile"><button type="button" data-src="img/090.jpg" aria-label="Открыть скриншот: 03-listing-psiholog"><img loading="lazy" src="img/090.jpg" width="640" height="1385" alt="03-listing-psiholog"></button><figcaption>03-listing-psiholog</figcaption></figure><figure class="desktop"><button type="button" data-src="img/091.jpg" aria-label="Открыть скриншот: 04-listing-terapevt"><img loading="lazy" src="img/091.jpg" width="1100" height="688" alt="04-listing-terapevt"></button><figcaption>04-listing-terapevt</figcaption></figure><figure class="mobile"><button type="button" data-src="img/092.jpg" aria-label="Открыть скриншот: 04-listing-terapevt"><img loading="lazy" src="img/092.jpg" width="640" height="1385" alt="04-listing-terapevt"></button><figcaption>04-listing-terapevt</figcaption></figure><figure class="desktop"><button type="button" data-src="img/093.jpg" aria-label="Открыть скриншот: 05-listing-pediatr"><img loading="lazy" src="img/093.jpg" width="1100" height="688" alt="05-listing-pediatr"></button><figcaption>05-listing-pediatr</figcaption></figure><figure class="mobile"><button type="button" data-src="img/094.jpg" aria-label="Открыть скриншот: 05-listing-pediatr"><img loading="lazy" src="img/094.jpg" width="640" height="1385" alt="05-listing-pediatr"></button><figcaption>05-listing-pediatr</figcaption></figure><figure class="desktop"><button type="button" data-src="img/095.jpg" aria-label="Открыть скриншот: 01-urgent-terapevt-entry"><img loading="lazy" src="img/095.jpg" width="1100" height="688" alt="01-urgent-terapevt-entry"></button><figcaption>01-urgent-terapevt-entry</figcaption></figure><figure class="mobile"><button type="button" data-src="img/096.jpg" aria-label="Открыть скриншот: 01-urgent-terapevt-entry"><img loading="lazy" src="img/096.jpg" width="640" height="1385" alt="01-urgent-terapevt-entry"></button><figcaption>01-urgent-terapevt-entry</figcaption></figure><figure class="desktop"><button type="button" data-src="img/097.jpg" aria-label="Открыть скриншот: 02-urgent-terapevt-drawer-STOP"><img loading="lazy" src="img/097.jpg" width="1100" height="688" alt="02-urgent-terapevt-drawer-STOP"></button><figcaption>02-urgent-terapevt-drawer-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/098.jpg" aria-label="Открыть скриншот: 02-urgent-terapevt-drawer-STOP"><img loading="lazy" src="img/098.jpg" width="640" height="1385" alt="02-urgent-terapevt-drawer-STOP"></button><figcaption>02-urgent-terapevt-drawer-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/099.jpg" aria-label="Открыть скриншот: 03-urgent-pediatr-entry"><img loading="lazy" src="img/099.jpg" width="1100" height="688" alt="03-urgent-pediatr-entry"></button><figcaption>03-urgent-pediatr-entry</figcaption></figure><figure class="mobile"><button type="button" data-src="img/100.jpg" aria-label="Открыть скриншот: 03-urgent-pediatr-entry"><img loading="lazy" src="img/100.jpg" width="640" height="1385" alt="03-urgent-pediatr-entry"></button><figcaption>03-urgent-pediatr-entry</figcaption></figure><figure class="desktop"><button type="button" data-src="img/101.jpg" aria-label="Открыть скриншот: 04-urgent-pediatr-drawer-STOP"><img loading="lazy" src="img/101.jpg" width="1100" height="688" alt="04-urgent-pediatr-drawer-STOP"></button><figcaption>04-urgent-pediatr-drawer-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/102.jpg" aria-label="Открыть скриншот: 04-urgent-pediatr-drawer-STOP"><img loading="lazy" src="img/102.jpg" width="640" height="1385" alt="04-urgent-pediatr-drawer-STOP"></button><figcaption>04-urgent-pediatr-drawer-STOP</figcaption></figure></div></section><h3>3.5 Анализы (4.5)</h3>
+<p><strong>Главная раздела.</strong> Город (по умолчанию Москва), телефон записи, «Результаты», «Контроль», «Корзина», поиск, логотипы лабораторий, подборки («Хронические заболевания», «Улучшить качество жизни», «Плановый контроль»), «Чаще всего заказывают» (вкладки «Анализы / Чекапы»), «Популярные категории» (витамины, гормоны, гематология, генетические, онкомаркеры, инфекции, биохимические), FAQ.</p>
+<p><strong>Поиск.</strong> Клик по строке открывает оверлей-саджест: ещё до ввода в нём «Соберём корзину по фото направления (Новинка) → Загрузить фото» и популярные анализы с кнопкой «В корзину». По «ферритин» — 2 подсказки с ценой и кнопкой «В корзину». Enter → <code>/laboratory-analyses/analizy?q=ферритин&amp;source=…</code>, заголовок «Анализы в Москве · 2» — <strong>счётчик результатов есть</strong>. Пустой запрос: «Ничего не нашлось. Попробуйте перефразировать запрос» + «Смотреть все анализы» + телефон.</p>
+<p><strong>Категория</strong> <code>/analizy/vitamins</code>: «Витамины в Москве · 25», фильтры «Заболевание», «Органы», «Уже сдавали», блок «Популярные комплексы», SEO-блоки «Где дешевле сдать…», «Где можно сдать…».</p>
+<p><strong>Карточка анализа</strong> <code>/analysis/ferritin</code>: срок, H1 «Ферритин в Москве», цена «от 891 ₽» (зачёркнуто 991 ₽, «до −10%»), метод забора «+390 ₽», вкладки «Описание / Подготовка / Показания и противопоказания / Где можно сдать», длинная статья с нормами и списком литературы. Справа калькулятор: исследование + взятие крови + бесплатная онлайн-консультация по результатам, бонусы, «Итого от 1 281 ₽», кнопка «Добавить в корзину».</p>
+<p><strong>Корзина</strong> <code>/cart</code> (без входа): «Оформление заказа», блок «Лаборатория → Выбрать лабораторию», состав заказа, «Поделиться корзиной», «Очистить всё», допродажа «С этими анализами сдают −10% на всё», предложение «Консультация по результатам… Бесплатно», «Войти по Сбер ID». «Выбрать лабораторию» открывает карту (<code>/cart#map</code>) с фильтрами «Лучшая цена», «Лаборатория», «Возраст». <strong>Остановка здесь</strong> — лаборатория не выбиралась; корзина после теста очищена.</p>
+<p><strong>Выбор лаборатории происходит после корзины</strong>, цена в каталоге — «от».</p>
+<p><strong>Город.</strong> Смена на Казань меняет URL на <code>/kazan/laboratory-analyses</code>, title — «Сдать анализы в Казани – 38 лабораторий, цены от 240₽» (в Москве — 511 лабораторий, от 352 ₽). Город живёт в URL: открытие адреса без префикса снова показывает Москву. На онлайн-консультации город не влияет — выбора города там нет.</p>
+<p><strong>Диагностика</strong> (<code>diagnostica.docdoc.ru</code>): остановлен, 403.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">14</span><span class="cnt-d">14</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/103.jpg" aria-label="Открыть скриншот: 01-main"><img loading="lazy" src="img/103.jpg" width="1100" height="688" alt="01-main"></button><figcaption>01-main</figcaption></figure><figure class="mobile"><button type="button" data-src="img/104.jpg" aria-label="Открыть скриншот: 01-main"><img loading="lazy" src="img/104.jpg" width="640" height="1385" alt="01-main"></button><figcaption>01-main</figcaption></figure><figure class="desktop"><button type="button" data-src="img/105.jpg" aria-label="Открыть скриншот: 02-search-suggest"><img loading="lazy" src="img/105.jpg" width="1100" height="688" alt="02-search-suggest"></button><figcaption>02-search-suggest</figcaption></figure><figure class="mobile"><button type="button" data-src="img/106.jpg" aria-label="Открыть скриншот: 02-search-suggest"><img loading="lazy" src="img/106.jpg" width="640" height="1385" alt="02-search-suggest"></button><figcaption>02-search-suggest</figcaption></figure><figure class="desktop"><button type="button" data-src="img/107.jpg" aria-label="Открыть скриншот: 03-search-results"><img loading="lazy" src="img/107.jpg" width="1100" height="688" alt="03-search-results"></button><figcaption>03-search-results</figcaption></figure><figure class="mobile"><button type="button" data-src="img/108.jpg" aria-label="Открыть скриншот: 03-search-results"><img loading="lazy" src="img/108.jpg" width="640" height="1385" alt="03-search-results"></button><figcaption>03-search-results</figcaption></figure><figure class="desktop"><button type="button" data-src="img/109.jpg" aria-label="Открыть скриншот: 04-search-empty"><img loading="lazy" src="img/109.jpg" width="1100" height="688" alt="04-search-empty"></button><figcaption>04-search-empty</figcaption></figure><figure class="mobile"><button type="button" data-src="img/110.jpg" aria-label="Открыть скриншот: 04-search-empty"><img loading="lazy" src="img/110.jpg" width="640" height="1385" alt="04-search-empty"></button><figcaption>04-search-empty</figcaption></figure><figure class="desktop"><button type="button" data-src="img/111.jpg" aria-label="Открыть скриншот: 05-category"><img loading="lazy" src="img/111.jpg" width="1100" height="688" alt="05-category"></button><figcaption>05-category</figcaption></figure><figure class="mobile"><button type="button" data-src="img/112.jpg" aria-label="Открыть скриншот: 05-category"><img loading="lazy" src="img/112.jpg" width="640" height="1385" alt="05-category"></button><figcaption>05-category</figcaption></figure><figure class="desktop"><button type="button" data-src="img/113.jpg" aria-label="Открыть скриншот: 06-analysis-card"><img loading="lazy" src="img/113.jpg" width="1100" height="688" alt="06-analysis-card"></button><figcaption>06-analysis-card</figcaption></figure><figure class="mobile"><button type="button" data-src="img/114.jpg" aria-label="Открыть скриншот: 06-analysis-card"><img loading="lazy" src="img/114.jpg" width="640" height="1385" alt="06-analysis-card"></button><figcaption>06-analysis-card</figcaption></figure><figure class="desktop"><button type="button" data-src="img/115.jpg" aria-label="Открыть скриншот: 07-add-to-cart"><img loading="lazy" src="img/115.jpg" width="1100" height="688" alt="07-add-to-cart"></button><figcaption>07-add-to-cart</figcaption></figure><figure class="mobile"><button type="button" data-src="img/116.jpg" aria-label="Открыть скриншот: 07-add-to-cart"><img loading="lazy" src="img/116.jpg" width="640" height="1385" alt="07-add-to-cart"></button><figcaption>07-add-to-cart</figcaption></figure><figure class="desktop"><button type="button" data-src="img/117.jpg" aria-label="Открыть скриншот: 08-cart-lab-choice-STOP"><img loading="lazy" src="img/117.jpg" width="1100" height="688" alt="08-cart-lab-choice-STOP"></button><figcaption>08-cart-lab-choice-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/118.jpg" aria-label="Открыть скриншот: 08-cart-lab-choice-STOP"><img loading="lazy" src="img/118.jpg" width="640" height="1385" alt="08-cart-lab-choice-STOP"></button><figcaption>08-cart-lab-choice-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/119.jpg" aria-label="Открыть скриншот: 09-cart-next-STOP"><img loading="lazy" src="img/119.jpg" width="1100" height="688" alt="09-cart-next-STOP"></button><figcaption>09-cart-next-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/120.jpg" aria-label="Открыть скриншот: 09-cart-next-STOP"><img loading="lazy" src="img/120.jpg" width="640" height="1385" alt="09-cart-next-STOP"></button><figcaption>09-cart-next-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/121.jpg" aria-label="Открыть скриншот: 10-cart-cleanup"><img loading="lazy" src="img/121.jpg" width="1100" height="688" alt="10-cart-cleanup"></button><figcaption>10-cart-cleanup</figcaption></figure><figure class="mobile"><button type="button" data-src="img/122.jpg" aria-label="Открыть скриншот: 10-cart-cleanup"><img loading="lazy" src="img/122.jpg" width="640" height="1385" alt="10-cart-cleanup"></button><figcaption>10-cart-cleanup</figcaption></figure><figure class="desktop"><button type="button" data-src="img/123.jpg" aria-label="Открыть скриншот: 11-city-switch-kazan"><img loading="lazy" src="img/123.jpg" width="1100" height="688" alt="11-city-switch-kazan"></button><figcaption>11-city-switch-kazan</figcaption></figure><figure class="mobile"><button type="button" data-src="img/124.jpg" aria-label="Открыть скриншот: 11-city-switch-kazan"><img loading="lazy" src="img/124.jpg" width="640" height="1385" alt="11-city-switch-kazan"></button><figcaption>11-city-switch-kazan</figcaption></figure><figure class="desktop"><button type="button" data-src="img/125.jpg" aria-label="Открыть скриншот: 12-city-restore-moscow"><img loading="lazy" src="img/125.jpg" width="1100" height="688" alt="12-city-restore-moscow"></button><figcaption>12-city-restore-moscow</figcaption></figure><figure class="mobile"><button type="button" data-src="img/126.jpg" aria-label="Открыть скриншот: 12-city-restore-moscow"><img loading="lazy" src="img/126.jpg" width="640" height="1385" alt="12-city-restore-moscow"></button><figcaption>12-city-restore-moscow</figcaption></figure><figure class="desktop"><button type="button" data-src="img/127.jpg" aria-label="Открыть скриншот: city-dialog"><img loading="lazy" src="img/127.jpg" width="1100" height="688" alt="city-dialog"></button><figcaption>city-dialog</figcaption></figure><figure class="mobile"><button type="button" data-src="img/128.jpg" aria-label="Открыть скриншот: city-dialog"><img loading="lazy" src="img/128.jpg" width="640" height="1385" alt="city-dialog"></button><figcaption>city-dialog</figcaption></figure><figure class="desktop"><button type="button" data-src="img/129.jpg" aria-label="Открыть скриншот: 01-diagnostica-docdoc"><img loading="lazy" src="img/129.jpg" width="1100" height="688" alt="01-diagnostica-docdoc"></button><figcaption>01-diagnostica-docdoc</figcaption></figure><figure class="mobile"><button type="button" data-src="img/130.jpg" aria-label="Открыть скриншот: 01-diagnostica-docdoc"><img loading="lazy" src="img/130.jpg" width="640" height="1384" alt="01-diagnostica-docdoc"></button><figcaption>01-diagnostica-docdoc</figcaption></figure></div></section><h3>3.6 Посадочные и пакеты (4.6)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Страница</th>
+<th>URL</th>
+<th>title</th>
+<th>H1</th>
+<th>canonical</th>
+<th>JSON-LD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Выдача онлайн</td>
+<td><code>/telemed/speciality/21</code></td>
+<td>«Дерматолог — онлайн-консультации»</td>
+<td><strong>нет</strong></td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка онлайн-врача</td>
+<td><code>/telemed/speciality/21/doctor/&lt;id&gt;</code></td>
+<td>«ФИО — дерматолог — онлайн-консультации»</td>
+<td><strong>нет</strong></td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Анализы, город</td>
+<td><code>/laboratory-analyses</code>, <code>/kazan/laboratory-analyses</code></td>
+<td>«Сдать анализы в Москве – 511 лабораторий, цены от 352₽»</td>
+<td>«Анализы возле дома.»</td>
+<td>есть</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Категория анализов</td>
+<td><code>/laboratory-analyses/analizy/hormones</code></td>
+<td>«Анализы на гормоны сдать в Москве, цена от 676₽»</td>
+<td>«Анализы на гормоны в Москве · 75»</td>
+<td>есть</td>
+<td>Product</td>
+</tr>
+<tr>
+<td>Анализ</td>
+<td><code>/laboratory-analyses/analysis/glyukoza</code></td>
+<td>«Глюкоза анализ сдать в Москве, цена от 352₽»</td>
+<td>«Глюкоза в Москве»</td>
+<td>нет</td>
+<td>Product</td>
+</tr>
+</tbody>
+</table></div>
+<p>Вывод: раздел анализов собран как SEO-витрина (ЧПУ, город в URL, цены и счётчики в title, микроразметка). Онлайн-консультации — как приложение: числовые id вместо слагов, description дублирует title, H1 как тег отсутствует. Посадочные вида «специальность + город / метро / район» находятся на <code>docdoc.ru</code> (<code>/doctor/&lt;slug&gt;</code>) и <strong>не проверены</strong> (403).</p>
+<p><strong>Пакеты.</strong> <code>lk…/catalog</code> редиректит на <code>/catalog-products</code>. Структура: баннер «Соберите свой тариф — до 20% скидки», «Чекапы» (вкладки «Основные / По полу / По заболеваниям», 2 490–5 990 ₽), «Подписки» (Цифровой помощник Про — 299 ₽ на 30 дней; «Здоровье с выгодой» — 1 900 ₽ на 90 дней; «…Плюс» — 2 400 ₽). Страница пакета: описание, срок, цена, «Купить», «Чем поможет?», «Что входит в тариф?», «Преимущества», «Как пользоваться?», FAQ. Конструктор <code>/catalog/constructor</code> доступен без входа: скидка растёт с числом опций (1–2 → до 10%, 3 → до 15%, 4–5 → до 20%).</p>
+<p>«Купить» → <code>/checkout/auth?offer=&lt;id&gt;&amp;redirect=/catalog/buy/&lt;id&gt;</code>: «Войдите, чтобы продолжить» (телефон → код или Госуслуги), рядом состав покупки, срок действия и цена. <strong>Остановка: вход.</strong></p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">13</span><span class="cnt-d">13</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/131.jpg" aria-label="Открыть скриншот: 01-home-packages-block"><img loading="lazy" src="img/131.jpg" width="1100" height="688" alt="01-home-packages-block"></button><figcaption>01-home-packages-block</figcaption></figure><figure class="mobile"><button type="button" data-src="img/132.jpg" aria-label="Открыть скриншот: 01-home-packages-block"><img loading="lazy" src="img/132.jpg" width="640" height="1385" alt="01-home-packages-block"></button><figcaption>01-home-packages-block</figcaption></figure><figure class="desktop"><button type="button" data-src="img/133.jpg" aria-label="Открыть скриншот: 02-catalog"><img loading="lazy" src="img/133.jpg" width="1100" height="688" alt="02-catalog"></button><figcaption>02-catalog</figcaption></figure><figure class="mobile"><button type="button" data-src="img/134.jpg" aria-label="Открыть скриншот: 02-catalog"><img loading="lazy" src="img/134.jpg" width="640" height="1385" alt="02-catalog"></button><figcaption>02-catalog</figcaption></figure><figure class="desktop"><button type="button" data-src="img/135.jpg" aria-label="Открыть скриншот: 03-constructor"><img loading="lazy" src="img/135.jpg" width="1100" height="688" alt="03-constructor"></button><figcaption>03-constructor</figcaption></figure><figure class="mobile"><button type="button" data-src="img/136.jpg" aria-label="Открыть скриншот: 03-constructor"><img loading="lazy" src="img/136.jpg" width="640" height="1385" alt="03-constructor"></button><figcaption>03-constructor</figcaption></figure><figure class="desktop"><button type="button" data-src="img/137.jpg" aria-label="Открыть скриншот: 04-product-subscription"><img loading="lazy" src="img/137.jpg" width="1100" height="688" alt="04-product-subscription"></button><figcaption>04-product-subscription</figcaption></figure><figure class="mobile"><button type="button" data-src="img/138.jpg" aria-label="Открыть скриншот: 04-product-subscription"><img loading="lazy" src="img/138.jpg" width="640" height="1385" alt="04-product-subscription"></button><figcaption>04-product-subscription</figcaption></figure><figure class="desktop"><button type="button" data-src="img/139.jpg" aria-label="Открыть скриншот: 05-product-subscription-buy-STOP"><img loading="lazy" src="img/139.jpg" width="1100" height="688" alt="05-product-subscription-buy-STOP"></button><figcaption>05-product-subscription-buy-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/140.jpg" aria-label="Открыть скриншот: 05-product-subscription-buy-STOP"><img loading="lazy" src="img/140.jpg" width="640" height="1385" alt="05-product-subscription-buy-STOP"></button><figcaption>05-product-subscription-buy-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/141.jpg" aria-label="Открыть скриншот: 06-product-checkup"><img loading="lazy" src="img/141.jpg" width="1100" height="688" alt="06-product-checkup"></button><figcaption>06-product-checkup</figcaption></figure><figure class="mobile"><button type="button" data-src="img/142.jpg" aria-label="Открыть скриншот: 06-product-checkup"><img loading="lazy" src="img/142.jpg" width="640" height="1385" alt="06-product-checkup"></button><figcaption>06-product-checkup</figcaption></figure><figure class="desktop"><button type="button" data-src="img/143.jpg" aria-label="Открыть скриншот: 07-product-checkup-buy-STOP"><img loading="lazy" src="img/143.jpg" width="1100" height="688" alt="07-product-checkup-buy-STOP"></button><figcaption>07-product-checkup-buy-STOP</figcaption></figure><figure class="mobile"><button type="button" data-src="img/144.jpg" aria-label="Открыть скриншот: 07-product-checkup-buy-STOP"><img loading="lazy" src="img/144.jpg" width="640" height="1385" alt="07-product-checkup-buy-STOP"></button><figcaption>07-product-checkup-buy-STOP</figcaption></figure><figure class="desktop"><button type="button" data-src="img/145.jpg" aria-label="Открыть скриншот: 01-landing-telemed-speciality"><img loading="lazy" src="img/145.jpg" width="1100" height="688" alt="01-landing-telemed-speciality"></button><figcaption>01-landing-telemed-speciality</figcaption></figure><figure class="mobile"><button type="button" data-src="img/146.jpg" aria-label="Открыть скриншот: 01-landing-telemed-speciality"><img loading="lazy" src="img/146.jpg" width="640" height="1385" alt="01-landing-telemed-speciality"></button><figcaption>01-landing-telemed-speciality</figcaption></figure><figure class="desktop"><button type="button" data-src="img/147.jpg" aria-label="Открыть скриншот: 02-landing-telemed-doctor"><img loading="lazy" src="img/147.jpg" width="1100" height="688" alt="02-landing-telemed-doctor"></button><figcaption>02-landing-telemed-doctor</figcaption></figure><figure class="mobile"><button type="button" data-src="img/148.jpg" aria-label="Открыть скриншот: 02-landing-telemed-doctor"><img loading="lazy" src="img/148.jpg" width="640" height="1385" alt="02-landing-telemed-doctor"></button><figcaption>02-landing-telemed-doctor</figcaption></figure><figure class="desktop"><button type="button" data-src="img/149.jpg" aria-label="Открыть скриншот: 03-landing-analyses-city"><img loading="lazy" src="img/149.jpg" width="1100" height="688" alt="03-landing-analyses-city"></button><figcaption>03-landing-analyses-city</figcaption></figure><figure class="mobile"><button type="button" data-src="img/150.jpg" aria-label="Открыть скриншот: 03-landing-analyses-city"><img loading="lazy" src="img/150.jpg" width="640" height="1385" alt="03-landing-analyses-city"></button><figcaption>03-landing-analyses-city</figcaption></figure><figure class="desktop"><button type="button" data-src="img/151.jpg" aria-label="Открыть скриншот: 04-landing-analyses-category"><img loading="lazy" src="img/151.jpg" width="1100" height="688" alt="04-landing-analyses-category"></button><figcaption>04-landing-analyses-category</figcaption></figure><figure class="mobile"><button type="button" data-src="img/152.jpg" aria-label="Открыть скриншот: 04-landing-analyses-category"><img loading="lazy" src="img/152.jpg" width="640" height="1385" alt="04-landing-analyses-category"></button><figcaption>04-landing-analyses-category</figcaption></figure><figure class="desktop"><button type="button" data-src="img/153.jpg" aria-label="Открыть скриншот: 05-landing-analysis"><img loading="lazy" src="img/153.jpg" width="1100" height="688" alt="05-landing-analysis"></button><figcaption>05-landing-analysis</figcaption></figure><figure class="mobile"><button type="button" data-src="img/154.jpg" aria-label="Открыть скриншот: 05-landing-analysis"><img loading="lazy" src="img/154.jpg" width="640" height="1385" alt="05-landing-analysis"></button><figcaption>05-landing-analysis</figcaption></figure><figure class="desktop"><button type="button" data-src="img/155.jpg" aria-label="Открыть скриншот: 06-offline-seo-docdoc"><img loading="lazy" src="img/155.jpg" width="1100" height="688" alt="06-offline-seo-docdoc"></button><figcaption>06-offline-seo-docdoc</figcaption></figure><figure class="mobile"><button type="button" data-src="img/156.jpg" aria-label="Открыть скриншот: 06-offline-seo-docdoc"><img loading="lazy" src="img/156.jpg" width="640" height="1384" alt="06-offline-seo-docdoc"></button><figcaption>06-offline-seo-docdoc</figcaption></figure></div></section><h3>3.7 AI-сценарии (4.7)</h3>
+<p><strong>Подбор врача (пройден).</strong> Вход — баннер «Сложно выбрать специалиста? Быстро подберём хороший вариант» над выдачей → <code>/telemed/speciality/21/matching</code>. Один экран, три вопроса: дата (Сегодня / Завтра / пн / Ещё), время (07:00–10:00 / 13:00–15:00 / 18:00–21:00 / Ещё), переключатель «Врач принимает детей». Кнопка «Подобрать дерматолога». Результат на том же URL: «Подобрали дерматолога для вас», условия с кнопкой «Изменить», «Не подходит? Показать следующего», мини-карточка одного врача (о враче, образование, отзывы) и кнопка «Записаться на 10:00».
+- Про симптомы не спрашивают: это подбор по времени, а не по жалобе. Признаков ИИ в интерфейсе нет.
+- На запрос «завтра, 07:00–10:00» предложен слот на 10:00 — на границе интервала. Подобран тот же врач, что стоял первым в «Рекомендуемых».
+- На desktop экран «Загружаем фильтры» висел <strong>61,6 с</strong> до появления формы (в разведочном прогоне — около 8 с, на mobile — 2,8 с).</p>
+<p><strong>ИИ-помощник (остановлен: вход).</strong> Кнопка «Помощник» есть только в разделе анализов: на desktop — иконка в шапке, на mobile — вкладка нижнего таб-бара. Открывает модалку: «Привет! Войдите, чтобы я мог вам помочь. После входа помогу записаться к врачу, разобраться в анализах и отвечу на вопросы о здоровье» + «Войти» + дисклеймер. Без входа ни одного вопроса задать нельзя. Платная версия — «Цифровой помощник Про на 30 дней» за 299 ₽ в каталоге; в комплекте скидки 30% на пакеты и онлайн-консультации, 10–30% на анализы. На витрине онлайн-консультаций в слайдере был баннер «Не гуглите состояние, спросите ИИ-помощника».</p>
+<p><strong>Опрос рисков и сканер здоровья (остановлены: вход).</strong> Лендинг <code>promo.sberhealth.ru/risk_profile_test</code> («оцените состояние по 13 системам», подарок — бесплатный общий анализ крови и скидка 20% на онлайн-консультацию); обе его CTA ведут на <code>lk…/login-v2?redirectUrl=/medcard/risk-profile</code>. <code>lk…/health-scanner</code> («Проверьте здоровье за 30 секунд») — тоже сразу на вход.</p>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">11</span><span class="cnt-d">11</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/157.jpg" aria-label="Открыть скриншот: 01-assistant-entry"><img loading="lazy" src="img/157.jpg" width="1100" height="688" alt="01-assistant-entry"></button><figcaption>01-assistant-entry</figcaption></figure><figure class="mobile"><button type="button" data-src="img/158.jpg" aria-label="Открыть скриншот: 01-assistant-entry"><img loading="lazy" src="img/158.jpg" width="640" height="1385" alt="01-assistant-entry"></button><figcaption>01-assistant-entry</figcaption></figure><figure class="desktop"><button type="button" data-src="img/159.jpg" aria-label="Открыть скриншот: 02-assistant-subscription"><img loading="lazy" src="img/159.jpg" width="1100" height="688" alt="02-assistant-subscription"></button><figcaption>02-assistant-subscription</figcaption></figure><figure class="mobile"><button type="button" data-src="img/160.jpg" aria-label="Открыть скриншот: 02-assistant-subscription"><img loading="lazy" src="img/160.jpg" width="640" height="1385" alt="02-assistant-subscription"></button><figcaption>02-assistant-subscription</figcaption></figure><figure class="desktop"><button type="button" data-src="img/161.jpg" aria-label="Открыть скриншот: 03-risk-profile-landing"><img loading="lazy" src="img/161.jpg" width="1100" height="688" alt="03-risk-profile-landing"></button><figcaption>03-risk-profile-landing</figcaption></figure><figure class="mobile"><button type="button" data-src="img/162.jpg" aria-label="Открыть скриншот: 03-risk-profile-landing"><img loading="lazy" src="img/162.jpg" width="640" height="1385" alt="03-risk-profile-landing"></button><figcaption>03-risk-profile-landing</figcaption></figure><figure class="desktop"><button type="button" data-src="img/163.jpg" aria-label="Открыть скриншот: 04-risk-profile-app"><img loading="lazy" src="img/163.jpg" width="1100" height="688" alt="04-risk-profile-app"></button><figcaption>04-risk-profile-app</figcaption></figure><figure class="mobile"><button type="button" data-src="img/164.jpg" aria-label="Открыть скриншот: 04-risk-profile-app"><img loading="lazy" src="img/164.jpg" width="640" height="1385" alt="04-risk-profile-app"></button><figcaption>04-risk-profile-app</figcaption></figure><figure class="desktop"><button type="button" data-src="img/165.jpg" aria-label="Открыть скриншот: 05-health-scanner"><img loading="lazy" src="img/165.jpg" width="1100" height="688" alt="05-health-scanner"></button><figcaption>05-health-scanner</figcaption></figure><figure class="mobile"><button type="button" data-src="img/166.jpg" aria-label="Открыть скриншот: 05-health-scanner"><img loading="lazy" src="img/166.jpg" width="640" height="1385" alt="05-health-scanner"></button><figcaption>05-health-scanner</figcaption></figure><figure class="desktop"><button type="button" data-src="img/167.jpg" aria-label="Открыть скриншот: city-dialog"><img loading="lazy" src="img/167.jpg" width="1100" height="688" alt="city-dialog"></button><figcaption>city-dialog</figcaption></figure><figure class="mobile"><button type="button" data-src="img/168.jpg" aria-label="Открыть скриншот: city-dialog"><img loading="lazy" src="img/168.jpg" width="640" height="1385" alt="city-dialog"></button><figcaption>city-dialog</figcaption></figure><figure class="desktop"><button type="button" data-src="img/169.jpg" aria-label="Открыть скриншот: 01-entry-banner"><img loading="lazy" src="img/169.jpg" width="1100" height="688" alt="01-entry-banner"></button><figcaption>01-entry-banner</figcaption></figure><figure class="mobile"><button type="button" data-src="img/170.jpg" aria-label="Открыть скриншот: 01-entry-banner"><img loading="lazy" src="img/170.jpg" width="640" height="1385" alt="01-entry-banner"></button><figcaption>01-entry-banner</figcaption></figure><figure class="desktop"><button type="button" data-src="img/171.jpg" aria-label="Открыть скриншот: 02-questions"><img loading="lazy" src="img/171.jpg" width="1100" height="688" alt="02-questions"></button><figcaption>02-questions</figcaption></figure><figure class="mobile"><button type="button" data-src="img/172.jpg" aria-label="Открыть скриншот: 02-questions"><img loading="lazy" src="img/172.jpg" width="640" height="1385" alt="02-questions"></button><figcaption>02-questions</figcaption></figure><figure class="desktop"><button type="button" data-src="img/173.jpg" aria-label="Открыть скриншот: 03-expand-more"><img loading="lazy" src="img/173.jpg" width="1100" height="688" alt="03-expand-more"></button><figcaption>03-expand-more</figcaption></figure><figure class="mobile"><button type="button" data-src="img/174.jpg" aria-label="Открыть скриншот: 03-expand-more"><img loading="lazy" src="img/174.jpg" width="640" height="1385" alt="03-expand-more"></button><figcaption>03-expand-more</figcaption></figure><figure class="desktop"><button type="button" data-src="img/175.jpg" aria-label="Открыть скриншот: 04-answer-and-submit"><img loading="lazy" src="img/175.jpg" width="1100" height="688" alt="04-answer-and-submit"></button><figcaption>04-answer-and-submit</figcaption></figure><figure class="mobile"><button type="button" data-src="img/176.jpg" aria-label="Открыть скриншот: 04-answer-and-submit"><img loading="lazy" src="img/176.jpg" width="640" height="1385" alt="04-answer-and-submit"></button><figcaption>04-answer-and-submit</figcaption></figure><figure class="desktop"><button type="button" data-src="img/177.jpg" aria-label="Открыть скриншот: 05-result"><img loading="lazy" src="img/177.jpg" width="1100" height="688" alt="05-result"></button><figcaption>05-result</figcaption></figure><figure class="mobile"><button type="button" data-src="img/178.jpg" aria-label="Открыть скриншот: 05-result"><img loading="lazy" src="img/178.jpg" width="640" height="1385" alt="05-result"></button><figcaption>05-result</figcaption></figure></div></section><h3>3.8 Кросс-сценарии (4.8)</h3>
+<ul>
+<li><strong>Онлайн ↔ очно.</strong> Из ЛК в очную часть ведут только ссылки шапки («Врачи в клинике», «Диагностика», «Медицинские услуги») — на другой домен и в новой вкладке (<code>target=_blank</code>). На mobile они спрятаны в бургер-меню. В выдаче и карточке онлайн-врача предложения «записаться очно» нет.</li>
+<li><strong>Срочно → по записи.</strong> В шторке дежурного врача есть ссылка «запишитесь заранее к терапевту».</li>
+<li><strong>Промо по ходу флоу:</strong> главная — 5 баннеров (анализы, очное лечение, психологи, опрос, сканер); витрина онлайн — слайдер (опрос, промокоды TELEMED15 / TELEMED25, подарочная консультация) и блок пакетов (7 990–30 800 ₽); выдача — апселл «2 приёма −30%» на позиции 2; анализы — «врач расшифрует бесплатно», бонусы, опрос; корзина — «−10% на всё».</li>
+<li><strong>Лояльность:</strong> бейдж бонусов СберСпасибо «5%» стоит у каждой цены во всех разделах; «до −99%» у заголовков блоков — это оплата бонусами, а не скидка.</li>
+<li><strong>Промокод:</strong> кнопка в шапке открывает модалку «У вас есть промокод?» без входа (код не вводился).</li>
+<li><strong>Mobile:</strong> сверху баннер «добавьте приложение на экран своего устройства».</li>
+</ul>
+<section class="shots"><p class="shots-h">Скриншоты <span class="cnt-m">8</span><span class="cnt-d">8</span> · листайте вбок, тап открывает целиком</p><div class="strip"><figure class="desktop"><button type="button" data-src="img/179.jpg" aria-label="Открыть скриншот: 01-home-map"><img loading="lazy" src="img/179.jpg" width="1100" height="688" alt="01-home-map"></button><figcaption>01-home-map</figcaption></figure><figure class="mobile"><button type="button" data-src="img/180.jpg" aria-label="Открыть скриншот: 01-home-map"><img loading="lazy" src="img/180.jpg" width="640" height="1385" alt="01-home-map"></button><figcaption>01-home-map</figcaption></figure><figure class="desktop"><button type="button" data-src="img/181.jpg" aria-label="Открыть скриншот: 02-lk-header-online-offline"><img loading="lazy" src="img/181.jpg" width="1100" height="688" alt="02-lk-header-online-offline"></button><figcaption>02-lk-header-online-offline</figcaption></figure><figure class="mobile"><button type="button" data-src="img/182.jpg" aria-label="Открыть скриншот: 02-lk-header-online-offline"><img loading="lazy" src="img/182.jpg" width="640" height="1385" alt="02-lk-header-online-offline"></button><figcaption>02-lk-header-online-offline</figcaption></figure><figure class="desktop"><button type="button" data-src="img/183.jpg" aria-label="Открыть скриншот: 03-promocode-modal"><img loading="lazy" src="img/183.jpg" width="1100" height="688" alt="03-promocode-modal"></button><figcaption>03-promocode-modal</figcaption></figure><figure class="mobile"><button type="button" data-src="img/184.jpg" aria-label="Открыть скриншот: 03-promocode-modal"><img loading="lazy" src="img/184.jpg" width="640" height="1385" alt="03-promocode-modal"></button><figcaption>03-promocode-modal</figcaption></figure><figure class="desktop"><button type="button" data-src="img/185.jpg" aria-label="Открыть скриншот: 04-listing-upsell"><img loading="lazy" src="img/185.jpg" width="1100" height="688" alt="04-listing-upsell"></button><figcaption>04-listing-upsell</figcaption></figure><figure class="mobile"><button type="button" data-src="img/186.jpg" aria-label="Открыть скриншот: 04-listing-upsell"><img loading="lazy" src="img/186.jpg" width="640" height="1385" alt="04-listing-upsell"></button><figcaption>04-listing-upsell</figcaption></figure><figure class="desktop"><button type="button" data-src="img/187.jpg" aria-label="Открыть скриншот: 05-urgent-to-scheduled"><img loading="lazy" src="img/187.jpg" width="1100" height="688" alt="05-urgent-to-scheduled"></button><figcaption>05-urgent-to-scheduled</figcaption></figure><figure class="mobile"><button type="button" data-src="img/188.jpg" aria-label="Открыть скриншот: 05-urgent-to-scheduled"><img loading="lazy" src="img/188.jpg" width="640" height="1385" alt="05-urgent-to-scheduled"></button><figcaption>05-urgent-to-scheduled</figcaption></figure><figure class="desktop"><button type="button" data-src="img/189.jpg" aria-label="Открыть скриншот: 06-analyses-upsell"><img loading="lazy" src="img/189.jpg" width="1100" height="688" alt="06-analyses-upsell"></button><figcaption>06-analyses-upsell</figcaption></figure><figure class="mobile"><button type="button" data-src="img/190.jpg" aria-label="Открыть скриншот: 06-analyses-upsell"><img loading="lazy" src="img/190.jpg" width="640" height="1385" alt="06-analyses-upsell"></button><figcaption>06-analyses-upsell</figcaption></figure><figure class="desktop"><button type="button" data-src="img/191.jpg" aria-label="Открыть скриншот: 07-offline-entry-click"><img loading="lazy" src="img/191.jpg" width="1100" height="688" alt="07-offline-entry-click"></button><figcaption>07-offline-entry-click</figcaption></figure><figure class="mobile"><button type="button" data-src="img/192.jpg" aria-label="Открыть скриншот: 07-offline-entry-click"><img loading="lazy" src="img/192.jpg" width="640" height="1385" alt="07-offline-entry-click"></button><figcaption>07-offline-entry-click</figcaption></figure><figure class="desktop"><button type="button" data-src="img/193.jpg" aria-label="Открыть скриншот: 08-offline-entry-open"><img loading="lazy" src="img/193.jpg" width="1100" height="688" alt="08-offline-entry-open"></button><figcaption>08-offline-entry-open</figcaption></figure><figure class="mobile"><button type="button" data-src="img/194.jpg" aria-label="Открыть скриншот: 08-offline-entry-open"><img loading="lazy" src="img/194.jpg" width="640" height="1384" alt="08-offline-entry-open"></button><figcaption>08-offline-entry-open</figcaption></figure></div></section><h2 id="sec-4">4. Фильтры и сортировки</h2>
+<p>Выдача онлайн-врачей (<code>/telemed/speciality/&lt;id&gt;</code>):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Фильтр</th>
+<th>Тип</th>
+<th>Значения</th>
+<th>Параметр URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Принимает детей</td>
+<td>переключатель</td>
+<td>вкл / выкл</td>
+<td><code>filters[accepts_children]=1</code></td>
+</tr>
+<tr>
+<td>Пол</td>
+<td>один из</td>
+<td>Мужской, Женский</td>
+<td><code>filters[gender]=m</code></td>
+</tr>
+<tr>
+<td>День недели</td>
+<td>несколько</td>
+<td>Будни, Выходные</td>
+<td><code>filters[slot_weekday][]</code></td>
+</tr>
+<tr>
+<td>Время приёма</td>
+<td>несколько</td>
+<td>06:00–12:00, 12:00–17:00, 17:00–00:00, 00:00–06:00</td>
+<td><code>filters[slot_time_interval][]</code></td>
+</tr>
+<tr>
+<td>Стаж работы</td>
+<td>несколько</td>
+<td>До 5 лет, 5–15 лет, Свыше 15 лет</td>
+<td><code>filters[experience][]=gt_15</code></td>
+</tr>
+<tr>
+<td>Врачи Федеральных центров</td>
+<td>несколько</td>
+<td>НМИЦ им. В.А. Алмазова</td>
+<td><code>filters[nmic_clinic_id][]</code></td>
+</tr>
+<tr>
+<td>Что беспокоит</td>
+<td>только психологи</td>
+<td>значения не снимались</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Направления психотерапии</td>
+<td>только психологи</td>
+<td>значения не снимались</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Видеовизитка</td>
+<td>только психологи</td>
+<td>значения не снимались</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Фильтров по цене, рейтингу, ближайшей дате и языку нет. Точные имена параметров для дня недели, времени и НМИЦ выведены из testid, в URL целиком не проверялись.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Сортировка</th>
+<th>Параметр</th>
+<th>Что видно в топе</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Рекомендуемые (по умолчанию)</td>
+<td>без параметра</td>
+<td>врачи с ближайшими слотами</td>
+</tr>
+<tr>
+<td>С высоким рейтингом</td>
+<td><code>?sort=rating</code></td>
+<td>в 17:50: 5,0 (14 оценок), 5,0 (5 оценок), 5,0 (578 оценок); в 19:35: 5,0 (578), затем трое <strong>без рейтинга</strong>, затем 5,0 (15)</td>
+</tr>
+<tr>
+<td>С большим стажем</td>
+<td><code>?sort=experience</code></td>
+<td>31 год, 26 лет, 22 года, 14 лет</td>
+</tr>
+</tbody>
+</table></div>
+<p>Каталог анализов: фильтры «Заболевание», «Органы», «Уже сдавали»; на карте лабораторий — «Лучшая цена», «Лаборатория», «Возраст». Сортировок в каталоге анализов не обнаружено.</p>
+<h2 id="sec-5">5. Структура сниппета и карточки</h2>
+<p><strong>Сниппет онлайн-врача</strong> (порядок в разметке):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Элемент</th>
+<th>Есть</th>
+<th>Комментарий</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Фото</td>
+<td>да</td>
+<td>124×164</td>
+</tr>
+<tr>
+<td>ФИО</td>
+<td>да</td>
+<td>ссылка на карточку; иногда с припиской в самом имени («— только детский прием»)</td>
+</tr>
+<tr>
+<td>Рейтинг + число оценок</td>
+<td>да, не у всех</td>
+<td>«4.9 (202 оценки)»; у новых врачей бейджа нет</td>
+</tr>
+<tr>
+<td>Стаж</td>
+<td>да</td>
+<td>«Стаж 3 года»</td>
+</tr>
+<tr>
+<td>Специальность</td>
+<td>да</td>
+<td></td>
+</tr>
+<tr>
+<td>Кого принимает</td>
+<td>да</td>
+<td>«Принимает взрослых» / «детей с рождения и взрослых»</td>
+</tr>
+<tr>
+<td>«Чаще всего обращаются»</td>
+<td>не у всех</td>
+<td>теги-проблемы</td>
+</tr>
+<tr>
+<td>Цена</td>
+<td>да</td>
+<td>2 490 ₽ у всех врачей специальности (психологи 3 490 ₽)</td>
+</tr>
+<tr>
+<td>Бонусы</td>
+<td>да</td>
+<td>«5% · 124»</td>
+</tr>
+<tr>
+<td>Календарь</td>
+<td>да</td>
+<td>14 дней, дни без слотов серые, автовыбор ближайшего дня</td>
+</tr>
+<tr>
+<td>Слоты</td>
+<td>да</td>
+<td>кнопки времени; клик ведёт сразу на оформление</td>
+</tr>
+<tr>
+<td>CTA-кнопка</td>
+<td><strong>нет</strong></td>
+<td>действие — клик по слоту или по сниппету</td>
+</tr>
+<tr>
+<td>Метро, адрес, клиника</td>
+<td>нет</td>
+<td>формат только онлайн</td>
+</tr>
+<tr>
+<td>Бейджи «онлайн/очно», «топ», «скидка»</td>
+<td>нет</td>
+<td></td>
+</tr>
+<tr>
+<td>Число отзывов</td>
+<td>нет</td>
+<td>только число оценок; отзывы — в карточке</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Карточка онлайн-врача</strong> — см. 3.3. <strong>Карточка очного врача и клиники</strong> — не проверены (403).</p>
+<h2 id="sec-6">6. Отличия desktop и mobile</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Область</th>
+<th>Desktop 1440×900</th>
+<th>Mobile 390×844</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Навигация ЛК</td>
+<td>шапка с разделами</td>
+<td>бургер-меню + нижний таб-бар (Главная, Анализы, Каталог, Войти; в анализах — ещё Помощник и Корзина)</td>
+</tr>
+<tr>
+<td>Баннер установки приложения</td>
+<td>нет</td>
+<td>есть сверху, занимает ~60 px</td>
+</tr>
+<tr>
+<td>Фильтры выдачи</td>
+<td>чипы-дропдауны, применяются сразу</td>
+<td>шторка «Фильтры», применяются кнопкой «Применить»</td>
+</tr>
+<tr>
+<td>Индикация применённого фильтра</td>
+<td>значение в названии чипа + «Сбросить»</td>
+<td>кнопка «Фильтры» только с синей обводкой, без счётчика и чипов</td>
+</tr>
+<tr>
+<td>Сниппет врача</td>
+<td>две колонки: инфо слева, слоты справа</td>
+<td>одна колонка, слоты под инфо, сниппет выше экрана</td>
+</tr>
+<tr>
+<td>Сортировка специальностей «Популярные / По алфавиту»</td>
+<td>есть</td>
+<td>нет</td>
+</tr>
+<tr>
+<td>Карточка врача</td>
+<td>блок записи справа от шапки</td>
+<td>блок записи под шапкой; заголовок секции «О враче»</td>
+</tr>
+<tr>
+<td>Поиск анализов</td>
+<td>плейсхолдер «Найти анализы или комплексы»</td>
+<td>«Анализы или комплексы»</td>
+</tr>
+<tr>
+<td>Выбор города</td>
+<td>выпадающий список</td>
+<td>полноэкранная модалка «Выбор города»; при первом визите диалог «Москва — это ваш город?»</td>
+</tr>
+<tr>
+<td>ИИ-помощник</td>
+<td>иконка в шапке раздела анализов</td>
+<td>вкладка таб-бара в разделе анализов</td>
+</tr>
+<tr>
+<td>Подбор врача, загрузка формы</td>
+<td>61,6 с</td>
+<td>2,8 с</td>
+</tr>
+</tbody>
+</table></div>
+<p>Оговорка: mobile эмулировался вьюпортом и touch без подмены User-Agent. Если сайт отдаёт отдельную вёрстку по User-Agent, реальный телефон может выглядеть иначе.</p>
+<h2 id="sec-7">7. Время загрузки</h2>
+<p>Медианы по прогону, мс. TTFB / DOMContentLoaded / load — из Navigation Timing.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Страница</th>
+<th>TTFB d / m</th>
+<th>DCL d / m</th>
+<th>load d / m</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sberhealth.ru/</code></td>
+<td>383 / 328</td>
+<td>518 / 413</td>
+<td>539 / 416</td>
+</tr>
+<tr>
+<td><code>/telemed</code></td>
+<td>123 / 120</td>
+<td>476 / 388</td>
+<td>2 568 / 2 158</td>
+</tr>
+<tr>
+<td><code>/telemed/speciality/21</code></td>
+<td>216 / 261</td>
+<td>690 / 928</td>
+<td>1 584 / 1 991</td>
+</tr>
+<tr>
+<td><code>/telemed/…/doctor/&lt;id&gt;</code></td>
+<td>162 / 134</td>
+<td>443 / 600</td>
+<td>1 227 / 1 433</td>
+</tr>
+<tr>
+<td><code>/laboratory-analyses</code></td>
+<td>841 / 764</td>
+<td>1 774 / 1 624</td>
+<td>2 600 / 3 158</td>
+</tr>
+<tr>
+<td><code>/laboratory-analyses/analysis/ferritin</code></td>
+<td>1 083 / 1 274</td>
+<td>1 827 / 2 180</td>
+<td>2 770 / 2 832</td>
+</tr>
+<tr>
+<td><code>/laboratory-analyses/analizy/hormones</code></td>
+<td>1 184 / 906</td>
+<td>1 864 / 1 591</td>
+<td>2 450 / 2 011</td>
+</tr>
+<tr>
+<td><code>/catalog</code></td>
+<td>392 / 387</td>
+<td>1 066 / 1 064</td>
+<td>2 338 / 2 094</td>
+</tr>
+<tr>
+<td><code>/catalog/onlayn-konsultatsii/17242</code></td>
+<td>126 / 128</td>
+<td>371 / 528</td>
+<td>1 594 / 1 539</td>
+</tr>
+<tr>
+<td><code>promo…/risk_profile_test</code></td>
+<td>276 / 271</td>
+<td>396 / 420</td>
+<td>654 / 441</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Раздел анализов заметно медленнее по TTFB (0,8–1,3 с против 0,1–0,2 с у онлайн-консультаций) — вероятно, серверный рендеринг.</li>
+<li><code>load</code> не равен готовности: после него страницы ЛК ещё показывают скелетоны. Выдача психологов оставалась в скелетонах больше 16 с в одном из прогонов; поле поиска на витрине не принимало ввод первые секунды.</li>
+<li>Замеры сделаны через VPN с австрийского IP, в headed-режиме и с прогретым кэшем — это ориентир, а не бенчмарк.</li>
+</ul>
+<h2 id="sec-8">8. Наблюдения: баги, неочевидные места, трения</h2>
+<p><strong>Воронка и поиск</strong>
+1. На главной нет поиска вообще; у пользователя с запросом «врач по симптому / ФИО / клинике» нет точки входа.
+2. Поиск онлайн-консультаций понимает только название специальности. «Болит горло» даёт пустую выдачу, хотя плитка «Боль в горле» лежит прямо под строкой поиска.
+3. Пустое состояние поиска не предлагает альтернатив (подбор, дежурный врач, ИИ-помощник).
+4. Симптом-плитки теряют контекст: после «Боль в горле» заголовок — «Онлайн специалисты», без специальности и без симптома.
+5. В выдаче врачей нет счётчика результатов и названия специальности в заголовке (в анализах счётчик есть).
+6. Цена одинакова у всех врачей специальности: стаж 2 года и 31 год стоят 2 490 ₽. Цена не помогает выбирать, а фильтра и сортировки по цене нет.</p>
+<p><strong>Ранжирование</strong>
+7. «С высоким рейтингом» не учитывает число оценок: 5,0 при 5 оценках стоит выше 5,0 при 578.
+8. В той же сортировке в 19:35 на местах 2–4 стояли врачи вообще без рейтинга.
+9. «Рекомендуемые» меняются в течение дня — похоже, по ближайшему слоту. Для пользователя логика нигде не объяснена.</p>
+<p><strong>Фильтры</strong>
+10. Разная модель применения: на desktop сразу, на mobile по кнопке.
+11. На mobile не видно, какие фильтры применены и сколько их.
+12. Фильтры легко дают 0–2 результата (мужчин-дерматологов — 2), а количества рядом с опциями нет — пользователь узнаёт о пустой выдаче после выбора.
+13. Фильтр «Врачи Федеральных центров» состоит из одного значения.</p>
+<p><strong>Карточка и оформление</strong>
+14. В карточке нет «похожих врачей»: если слоты не подошли, остаётся только «Назад».
+15. Клик по слоту в выдаче сразу уводит на оформление, минуя карточку; отдельной кнопки «Записаться» нет.
+16. Непоследовательный вход: запись к врачу по слоту идёт без входа до формы, а дежурный врач, пакеты и ИИ-помощник требуют вход первым шагом.
+17. Оформление просит ФИО, дату рождения и телефон на одном экране с оплатой; поля промокода на экране нет.
+18. «Запись по времени вашего устройства» — слоты показаны в локальном часовом поясе, пояс врача не указан.</p>
+<p><strong>Производительность и техника</strong>
+19. Подбор врача: 61,6 с на «Загружаем фильтры» (desktop).
+20. Долгие скелетоны в ЛК после события load; выдача психологов — 16+ с.
+21. В имя врача попадает служебная приписка («… — только детский прием»).
+22. На mobile диалог спрашивал «Москва — это ваш город?», когда в селекторе стояла Казань (после смены города в предыдущем сеансе).
+23. В testid списка городов — <code>undefinedselect-city-list-dropdown</code>: в идентификатор попало неинициализированное значение.
+24. Плитки-симптомы в карусели не проходят проверку кликабельности Playwright (элемент считается нестабильным) — возможный сигнал о проблемах с доступностью.
+25. Онлайн-выдача и карточки врачей без H1, canonical и микроразметки.</p>
+<p><strong>Доступ</strong>
+26. Антибот отдаёт жёсткий 403 без капчи и без объяснения на <code>docdoc.ru</code> для зарубежного IP: пользователь с VPN или за границей теряет всю очную часть, при том что <code>lk.sberhealth.ru</code> открывается. На экране входа при этом есть ссылка «Я не в России».
+27. <code>robots.txt</code> на <code>sberhealth.ru</code> для обычного HTTP-клиента тоже закрыт антиботом.</p>
+<h2 id="sec-9">9. Что не покрыто и как закрыть</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Пробел</th>
+<th>Причина</th>
+<th>Что сделать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Очные врачи: выдача, сниппет с метро и клиникой, фильтры, карточка врача и клиники, запись</td>
+<td>403 на <code>docdoc.ru</code></td>
+<td>повторить прогон с российского IP без VPN; сценарии для docdoc.ru нужно дописать — сейчас там только проверка доступности</td>
+</tr>
+<tr>
+<td>Диагностика (МРТ, КТ, УЗИ)</td>
+<td>403 на <code>diagnostica.docdoc.ru</code></td>
+<td>то же</td>
+</tr>
+<tr>
+<td>SEO-посадочные «специальность + город / метро / район»</td>
+<td>403 на <code>docdoc.ru</code></td>
+<td>то же</td>
+</tr>
+<tr>
+<td>Влияние города на выдачу врачей</td>
+<td>на онлайн-витрине города нет; очная недоступна</td>
+<td>проверить на docdoc.ru (Москва и Казань)</td>
+</tr>
+<tr>
+<td>Диалог с ИИ-помощником, опрос рисков, сканер здоровья</td>
+<td>требуют вход</td>
+<td>вне ограничений ТЗ</td>
+</tr>
+<tr>
+<td>Финальный headless-прогон</td>
+<td>капча в headless</td>
+<td>невозможно без обхода антибота</td>
+</tr>
+<tr>
+<td>Значения фильтров психологов, вкладки чекапов</td>
+<td>не снимались</td>
+<td>дописать шаги</td>
+</tr>
+</tbody>
+</table></div>
+<p>Главный вывод для подготовки к интервью: <strong>текущий отчёт описывает онлайн-витрину; очная витрина docdoc.ru, которая по ссылкам главной является основным каталогом («500 000+ врачей»), не изучена.</strong></p>
+<h2 id="sec-10">10. Соблюдение ограничений</h2>
+<ul>
+<li>Записей, оплат и отправок форм с персональными данными — 0. Поля пациента, телефона и промокода не заполнялись, согласия не отмечались.</li>
+<li>Вход не выполнялся.</li>
+<li>Капча не обходилась: при первом визите её один раз прошёл человек в обычном окне браузера; headless-попытка зафиксирована как «остановлен: капча» (<code>screenshots/00_antibot_captcha_desktop.png</code>). 403 на docdoc.ru не обходился.</li>
+<li>Один воркер, паузы 2,5–3 с между действиями. Из-за отладки сценарии прогонялись несколько раз (3–4 прохода по части страниц).</li>
+<li>Единственное изменение состояния на сайте: анализ «Ферритин» добавлялся в анонимную корзину и удалялся; город в анализах переключался на Казань и обратно.</li>
+<li>В скриншоты попали ФИО и фото врачей и имена авторов отзывов — это публичные данные сайта.</li>
+</ul>
+<h2 id="sec-11">11. Артефакты</h2>
+<ul>
+<li><code>screenshots/</code> — 194 файла, имена <code>&lt;сценарий&gt;_&lt;шаг&gt;_&lt;desktop|mobile&gt;.png</code>.</li>
+<li><code>tests/</code> — код сценариев, <code>README.md</code> с запуском одной командой.</li>
+<li><code>tests/results/&lt;desktop|mobile&gt;/*.json</code> — сырые наблюдения по каждому шагу: URL, тайминги, тексты, списки элементов.</li>
+</ul></main>
+<div class="lb" id="lb" hidden><button type="button" class="lb-x" id="lb-x">Закрыть</button><img id="lb-img" alt=""></div>
+<script>
+document.body.dataset.vp='mobile';
+const lb=document.getElementById('lb'),li=document.getElementById('lb-img');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('figure button');
+  if(b){li.src=b.dataset.src;li.alt=b.querySelector('img').alt;lb.hidden=false;lb.scrollTop=0;document.documentElement.style.overflow='hidden';return}
+  const s=e.target.closest('.seg button');
+  if(s){document.body.dataset.vp=s.dataset.vp;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===s));return}
+  if(e.target.id==='lb-x'||e.target===lb){lb.hidden=true;li.removeAttribute('src');document.documentElement.style.overflow=''}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)document.getElementById('lb-x').click()});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"neutral"})</script></body></html>
